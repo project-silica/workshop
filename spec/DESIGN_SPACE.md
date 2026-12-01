@@ -1,0 +1,55 @@
+# Silica Open Design Spaces & Default Architecture
+
+Everything in this file is **open to autonomous agent iteration, experimentation, and optimization** without asking for permission—provided `spec/INVARIANTS.md` holds and the change wins on measurement (`tools/bench.sh --only insns`, KVM timings, Miri/Loom/fuzz clean).
+
+When an agent needs a concrete design to build right now, **use the decided default below** instead of stalling with clarifying questions.
+
+## 1. Kernel Concurrency, Memory & Hot Paths
+
+- **Locking:** Move progressively off stop-the-world `go_global()` to local/pair locks.
+  - *Default:* Per-`AddressSpace` structure lock (`AsHeader`), local/pair single-frame `Unmap`, lock-free/local self `Inspect`, and `Stall::turn` (10 s) on every kernel spinlock. Every multi-object teardown (`revoke_waiters`, `finalise_queue`, `finalise_sched`, `retype` zeroing) must be resumable via `must_pause()`.
+- **VM & TLB:**
+  - *Default:* Page-table-directed `unmap_range` (never scan `AsHeader::maps`); selective `invlpg` shootdowns for <= 32 pages before falling back to PCID/ASID bump; page-selective IOTLB + pipelined multi-DMAR flush on VT-d.
+- **IPC Capability Metadata:**
+  - *Default:* Write the 4-bit `ObjectType` of each transferred capability (up to 4) into a reserved word in the receiver's IPC buffer so `Handle::object_type()` costs 0 syscalls.
+- **Idle Watch & Power:**
+  - *Default:* Measure hardware `HLT` wake cost at boot and cap `IDLE_WATCH_MAX_NS` at `2 * halt_wake_ns` (max 16 us), activating watch polling only when the CPU has no other runnable `SchedContext`. Update `IrqWatch::cpu` on `irq_move`.
+- **Architecture Parity:**
+  - *Default:* Optimize `aarch64` syscall entry/exit to match `x86_64` (callee-clobbered register subset, lazy FPU via `CPACR_EL1.FPEN`, conditional `dsb ish`). Real-hardware confinement priority: VT-d RMRR -> AMD-Vi (`IVRS`) -> Arm SMMUv3 -> `riscv64`.
+
+## 2. Placement & SMP Topology
+
+- **Mechanism in kernel, policy in userspace:**
+  - *Default:* Kernel passes flat per-CPU topology (`llc_domain`, `numa_node`, `smt_sibling`, `core_kind`) in `RootInfo`. `init` places management services (`init`, `logd`, `devmgr`, `remote`) on housekeeping CPU 0 and co-locates data-plane chains (`virtio-net`/`e1000e` + `netd` + `httpd`, `nvme`/`virtio-blk` + `partitions`) in one LLC domain on dedicated cores. `devmgr` gives every driver its **own** `SchedContext`.
+- **Data-plane scaling:** Per-CPU `silica-queue` pairs, multiqueue virtio-net/NVMe, flow-sharded `netd`—enabled only when measured better at 1/2/8/64 vCPUs with zero idle wakeups.
+
+## 3. Drivers, Storage & Networking
+
+- **Drivers:** Native Rust against class frameworks (`< 3,000` LOC per driver in an existing class). Behavior doc (`BEHAVIOR.md`), register specs, fault injection (`harness`), benchmark >= Linux reference on the same device.
+- **Userspace RAII:** All owned frames, endpoints, and handles must clean up via `Drop` (no manual-free `Memory`/`Channel` leaks, no `Box::leak` in long-running services). `rt::ipc` buffers/incoming slots live in TLS.
+- **Storage (M3–M5):** `silica_queue` zero-copy rings; `partitions` narrows block capabilities per GPT partition (primary + backup fallback, 64-bit partition ID); M5 adds CoW checksummed native FS, content-addressed read-only package store, FAT32/exFAT, read-only ext4/ISO9660, TPM2/passphrase AEAD FDE, A/B verified boot.
+- **Networking (M4):** Zero-alloc wire parsers in `silica-inet`; zero-copy RX path (DMA frame -> client TCP stream without intermediate stack/heap copies); intrusive ready + timer structures (no O(N) connection scans); DHCPv4/v6 + provisioned `net.config` static config + SNTP/NTS + IPv6/UDP/DNS/TLS 1.3/QUIC/WireGuard.
+
+## 4. IDL & Protocol Ergonomics
+
+- **Single source of truth in `.idl`:**
+  - *Default:* Declare `scopes`, per-method `requires`, and `deprecated` in `.idl`; return wire status `6 = permission_denied` automatically on scope mismatch; pass `Caller` (badge + scope helper) to `Server`/`dispatch`; support `ReplyOrPark` natively; remove `<C>` from `Array<'a, T>`; generate `encoded_len()` and `TypedEndpoint<P, C>`; decouple `Client` from its 4 KiB buffer; export machine-readable `silica-idlc schema --format json`.
+
+## 5. Agent-First Telemetry, Operations & Human Control Knobs
+
+Silica treats AI agents as **primary operators** speaking typed binary IDL, bounded by **kernel-enforced human authority**:
+
+- **Structured logs (`logd` v3):** Packed binary `LogRecordHeader` (`seq`, `mono_ns`, `wall_ns`, `instance_gen`, `trace_id`, `level`, `flags`, compact k/v, message) in lock-free per-service rings + kernel log ring ingestion (`C30`) + dedicated tamper-evident `audit` ring. Queryable by cursor/level/generation + zero-poll `watch` notification.
+- **Structured telemetry:** Typed `service_metrics`, `kernel_metrics`, `watch_events`, `last_crash` (`system.Manager`), `list_all` including undriven/DMA-fault counts (`device.Manager`), and `silica.net.Inspect` (interface/NTP/drops/TCP table).
+- **Unified Agentic CLI (`tools/silica` + guest `shell --json`):** Auto-JSON on non-TTY or `SILICA_AGENT=1`, `--format json|ndjson|table`, `--fields`, `--limit`, `--cursor`, deterministic exit codes (`0` ok, `1` op error, `2` usage, `3` permission denied, `4` transport/timeout, `5` approval required), `silica schema`, `silica remote whoami`, pipelined 64 KiB `deploy --dry-run --wait-healthy` streaming directly into `init`'s lent frame.
+- **Human Control Knobs (non-bypassable):**
+  1. Per-owner attenuated capabilities minted by `init` (`observer`, `operator`, `deployer`; zero ambient union-of-scopes in `remote`).
+  2. Instant O(1) `CapRevoke` freeze/kill-switch from local console or break-glass human key.
+  3. Policy modes (`autonomous | approve-mutations | read-only`) with dual-key `plan_hash` approval tokens for mutations.
+  4. Governing services (`machine`, `secrets`, `key`, `init`, `devmgr`, `remote`, `audit`) unreachable by autonomous agent keys; mandatory `trial` auto-rollback on every update.
+  5. Per-owner rate, staging-byte, and session-TTL caps persisted in `keep` page + non-agent-writable `audit` ring.
+
+## 6. Graphics, Desktop & App Platform (M5–M9)
+
+- **Desktop (M6):** Single-process compositor + damage-tracked SIMD software renderer (`wgpu` / Venus + one native GPU at M8), retained-mode toolkit with accessibility tree from widget #1.
+- **Software platform:** Native IDL bindings (Rust, C/C++ via C-ABI `libsys`, LLVM target for Zig/Swift), WASI components (1:1 handle-to-capability mapping for Python/JS), native Servo (M7), `Vcpu` hypervisor for isolated guests (M9).
