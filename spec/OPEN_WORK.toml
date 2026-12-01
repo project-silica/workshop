@@ -33,7 +33,7 @@ milestone = 3
 repo = "kernel"
 priority = "P2"
 owner_decision_needed = false
-summary = "Shrink Miri kernel-core host-machine RAM sizes so nightly fits 6h runner budget; extend Kani/exhaustive proofs across full operation sequences; add harness NMI/swapgs/MC window tests"
+summary = "Extend Kani/exhaustive proofs across full operation sequences; add harness NMI/swapgs/MC window tests (Miri host-machine RAM sizing, cfg(miri) loop bounds, and batched Miri runner landed: 5x speedup, 318 CPU-min fits 6h nightly budget)"
 
 [[item]]
 id = "M3-08"

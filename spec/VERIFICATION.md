@@ -9,11 +9,13 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 | Trigger | Command |
 | --- | --- |
 | Iterating on one path | `./tools/test.sh --guest NAME` or `cargo test -p <crate> <name>` |
-| Before landing on `main` | `./tools/test.sh --fast` (budget: `< 60 s` fresh; lint, host tests, builds, fast guest suite, `unsafe`, `no_python`, `docs`, `size`) |
-| Before `./tools/pin.sh` | `./tools/test.sh --full` (both arches, boot matrix, Miri, Loom, tool tests) |
+| Before landing on `main` | `./tools/test.sh --fast` (budget: `< 60 s` fresh; lint, host tests, all-arch builds, `arch_boundary`, fast x86_64 guests, `unsafe`, `no_python`, `docs`, `size`) |
+| Before `./tools/pin.sh` | `./tools/test.sh --full` (x86_64 guest/boot matrix, all-arch builds, Miri, Loom, tool tests; pass `--arch all` for aarch64/riscv64 QEMU TCG boots) |
 | After touching any parser/boundary | `./tools/fuzz.sh --repo <repo>` (10 min/target clean; coverage floors never drop) |
 | After touching a measured path | `./tools/bench.sh --only insns`, then KVM timings (`--compare A,B`) on idle host |
-| Declaring a milestone | `SILICA_MILESTONE=<n> ./tools/test.sh --deep --fresh` (adds fuzzing, Kani, benchmarks) |
+| Declaring a milestone | `SILICA_MILESTONE=<n> ./tools/test.sh --deep --fresh` (defaults to `--arch all`; adds aarch64/riscv64 runtime boots, fuzzing, Kani, benchmarks) |
+
+**Architecture focus without lock-in (`--arch x86_64|all`):** `--fast` and `--full` default to `--arch x86_64` for QEMU guest boots so Intel/AMD iteration runs at native KVM speed, while `kernel.build` (`x86_64`, `aarch64`, `riscv64`), `size.sh`, and `arch_boundary` (zero stray `target_arch` in `kernel-core`, `abi`, `idl`, or portable `system` crates) remain mandatory on every run. `--deep`, nightly CI, and `--arch all` run the full `aarch64`/`riscv64` QEMU TCG runtime suites.
 
 ## 2. Verification Oracles by Layer
 
