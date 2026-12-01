@@ -9,31 +9,7 @@ milestone = 3
 repo = "os"
 priority = "P0"
 owner_decision_needed = false
-summary = "Close open performance gaps in os/bench/open.tsv (net_rtt, boot_userspace, insns_page_fault, timer_overshoot, session-drift ratchets) and re-measure spawn + sched_latency_*"
-
-[[item]]
-id = "M3-02"
-milestone = 3
-repo = "kernel"
-priority = "P0"
-owner_decision_needed = false
-summary = "Fix IrqWatch stale CPU affinity after irq_move, retype must_pause(), resumable revoke_waiters/finalise_queue/finalise_sched, BSP/AP IST guard pages, VT-d boot_apic>=0xFF fault IRQ, and Stall::turn on remaining locks"
-
-[[item]]
-id = "M3-03"
-milestone = 3
-repo = "system"
-priority = "P0"
-owner_decision_needed = false
-summary = "Make Memory and Channel RAII (Drop) to eliminate leaks in partitions/console/shell/netd/init; fix devmgr Endpoint/BAR/DeviceMemory leaks; remove Box::leak in init/logd/partitions; fix partitions u64 ID; make rt::ipc thread-safe (TLS) and expand MANAGED slots"
-
-[[item]]
-id = "M3-04"
-milestone = 3
-repo = "idl"
-priority = "P0"
-owner_decision_needed = false
-summary = "Fix =0 enum compat bug in compat.rs, forbid =0 on error enums in check.rs, reserve `from` method name, fix docgen.rs table escaping and unknown-enum prose"
+summary = "Close remaining open performance gaps in os/bench/open.tsv (net_rtt, boot_userspace, timer_overshoot, session-drift ratchets) and re-measure spawn + sched_latency_*; insns_page_fault closed at 1531 (down from 1721)"
 
 [[item]]
 id = "M3-05"
@@ -41,7 +17,7 @@ milestone = 3
 repo = "kernel"
 priority = "P1"
 owner_decision_needed = false
-summary = "Topology in RootInfo, per-AddressSpace map lock, local/pair single-frame Unmap, lock-free self Inspect, page-table unmap_range + selective TLB shootdown, cap ObjectType in IPC buffer, halt-cost-bounded IDLE_WATCH_MAX_NS, aarch64 hot-path parity"
+summary = "Topology in RootInfo, per-AddressSpace map lock, page-table unmap_range + selective TLB shootdown, aarch64 hot-path parity (local Inspect, local private single-frame Unmap, IPC_RECV_TYPES, and 25 us idle-watch cap landed)"
 
 [[item]]
 id = "M3-06"
@@ -49,7 +25,7 @@ milestone = 3
 repo = "system"
 priority = "P1"
 owner_decision_needed = false
-summary = "Per-driver SchedContext in devmgr, topology-aware placement in init (CPU 0 management, LLC-pinned data plane), event-driven block/connect/accept (remove remaining clock polls), devmgr taking device IOMMU fault notifications directly"
+summary = "Topology-aware LLC-pinned data-plane placement in init, event-driven block/connect/accept (remove remaining clock polls), devmgr taking device IOMMU fault notifications directly (per-driver SchedContext across secondary CPUs landed)"
 
 [[item]]
 id = "M3-07"
@@ -73,7 +49,7 @@ milestone = 4
 repo = "system"
 priority = "P0"
 owner_decision_needed = false
-summary = "Cut tcp_cpu_gb from 3.75x Linux to <= 0.85x Linux (halt-cost-bounded idle watch + SMP placement + zero-copy netd RX + intrusive ready/timer lists) and investigate hosted virtio-net HTTP stall (Tcp::sleep due-bit)"
+summary = "Verify tcp_cpu_gb <= 0.85x Linux on idle KVM host (idle-watch cap, SMP placement, zero-copy netd RX, and O(1) TCP grown/deadline landed) and investigate hosted virtio-net HTTP stall"
 
 [[item]]
 id = "M4-02"
@@ -89,7 +65,7 @@ milestone = 4
 repo = "idl"
 priority = "P1"
 owner_decision_needed = false
-summary = "IDL v2 ergonomics: scopes/requires/deprecated + Status::PermissionDenied, Caller badge in dispatch, ReplyOrPark, NoCap Array, encoded_len(), TypedEndpoint, buffer-decoupled Client, unified system/protocols build, silica-idlc schema --format json"
+summary = "IDL v2 codegen ergonomics: scopes/requires/deprecated + Status::PermissionDenied, Caller badge in dispatch, ReplyOrPark, NoCap Array, encoded_len(), TypedEndpoint, buffer-decoupled Client (silica-idlc schema --format json landed)"
 
 [[item]]
 id = "M4-04"
@@ -97,7 +73,7 @@ milestone = 4
 repo = "system"
 priority = "P1"
 owner_decision_needed = false
-summary = "Agent-first telemetry & CLI: binary structured logd v3 + kernel log ring (C30) + tamper-evident audit ring, typed system.Manager v5 / device.Manager v4 / net.Inspect / CrashRecord, multiplexed remote.Session v3 with whoami/push/approval-gate/CapRevoke kill-switch, unified tools/silica CLI + shell --json"
+summary = "Follow-up telemetry: kernel log ring (C30), tamper-evident audit ring, CrashRecord IDL, multiplexed remote streams and human approval token handshake (structured logd v3, net.Tcp v4 inspect, remote.Session v3 whoami/policy, init CapRevoke freeze, tools/silica CLI, and shell --json landed)"
 
 [[item]]
 id = "M4-05"
