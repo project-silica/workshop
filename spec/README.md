@@ -1,13 +1,13 @@
-# Silica specifications
+# Silica Specifications
 
-The current design. `AGENTS.md` says how it is used and changed; commit messages hold the history.
+Current architectural law, open design spaces, and verification contracts. History and measurements live in commit messages and `os/bench/*.tsv`.
 
-- [Architecture](ARCHITECTURE.md): invariants, size budgets, and each component's promises
-- [Milestones](MILESTONES.md): exit tests and what the current milestone lacks
-- [Testing](TESTING.md): what finished means, what runs when, oracles, gates
-- [Components](COMPONENTS.md): the parts the milestones name
-- [IDL](IDL.md) and [IDL rationale](IDL_RATIONALE.md): the interface language, wire format and generated Rust
-- [Repositories](REPOSITORIES.md), [Build and release](CI_RELEASE.md), [Unsafe modules](UNSAFE_MODULES.md)
+- [INVARIANTS.md](INVARIANTS.md) — Non-negotiable security invariants, hard size/bloat ceilings, deleted legacy, ABI contract, repo DAG, crate allowlist
+- [DESIGN_SPACE.md](DESIGN_SPACE.md) — Open implementation spaces, decided defaults, and benchmark-driven selection rules
+- [IDL.md](IDL.md) — Interface language grammar, wire format, evolution rules, transport contract, and generated Rust
+- [VERIFICATION.md](VERIFICATION.md) — Testing tiers, oracles, benchmark/size gates, fuzz floors, CI, and release policy
+- [MILESTONES.md](MILESTONES.md) — M0–M9 exit gates and device arrival schedule
+- [OPEN_WORK.toml](OPEN_WORK.toml) — Machine-readable active work backlog
+- [UNSAFE_MODULES.md](UNSAFE_MODULES.md) — Machine-parsed `unsafe` allowlist
 
-Names in code and documents follow the kernel's (`silica_abi`: `Cap`, `Rights`, `ObjectType` and its ten types) and
-the IDL's; do not introduce synonyms.
+Use kernel (`silica_abi`: `Cap`, `Rights`, `ObjectType`) and IDL names verbatim; do not invent synonyms.

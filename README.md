@@ -1,17 +1,22 @@
 # Silica
 
-Silica is an operating system built on a small capability microkernel written in Rust: typed calls between programs, drivers and services outside the kernel, no `fork`, signals, TTYs, uid 0 or global namespace. Today the kernel runs on x86_64 and aarch64 with multiple processors under QEMU, starts programs in their own address spaces, and carries protocol calls and capabilities between them; `./tools/boot.sh --arch aarch64` boots the Arm build. The design, the milestones and what finished means are in [`spec/`](spec/README.md).
+Silica is a capability-based operating system written in Rust: a zero-heap microkernel (`< 12k` LOC core), isolated userspace drivers and services, typed IDL protocols, zero ambient authority (`no fork`, signals, TTYs, `uid 0`, or global namespace), and native encrypted binary-RPC management.
 
-## Build and boot
+It boots SMP on `x86_64` and `aarch64` under QEMU, confines DMA via IOMMU, serves HTTP/TCP and Noise IK remote management, and ships a `~3 MiB` production server image.
+
+## Quick Start
 
 ```sh
 git clone https://github.com/project-silica/workshop.git
 cd workshop
 ./bootstrap.sh
 ./tools/init.sh
-./tools/boot.sh --system
+./tools/boot.sh --system          # x86_64 system image (add --arch aarch64 for Arm)
+./tools/test.sh --fast            # lint, host tests, builds, fast guest suite
 ```
 
-What is built and what has been shown of it is in the commit history; what the current milestone still lacks is listed in [`spec/MILESTONES.md`](spec/MILESTONES.md). How a change is checked, and which test or benchmark answers which question about it, is in [`spec/TESTING.md`](spec/TESTING.md) section 2.
+## Documentation & Layout
 
-`spec/` is part of this repository. `idl` (the protocol language and its compiler), `kernel`, `system` (the runtime and the first programs) and `os` (image builder and tools) are separate Git checkouts pinned in `bootstrap.pins`. `tools` links to `os/tools`.
+- Start with [AGENTS.md](AGENTS.md) for the autonomy contract, commands, and progressive-disclosure index.
+- Specifications live in [spec/README.md](spec/README.md) (`INVARIANTS.md`, `DESIGN_SPACE.md`, `IDL.md`, `VERIFICATION.md`, `MILESTONES.md`, `OPEN_WORK.toml`, `UNSAFE_MODULES.md`).
+- Sub-repositories pinned in `bootstrap.pins`: `idl/`, `kernel/`, `system/`, `os/` (`tools -> os/tools`), and `.github/`. Each has its own `README.md`.
