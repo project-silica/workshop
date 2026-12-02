@@ -8,8 +8,8 @@ id = "M3-01"
 milestone = 3
 repo = "os"
 priority = "P0"
-owner_decision_needed = false
-summary = "Close remaining open performance gaps in os/bench/open.tsv (net_rtt, boot_userspace, timer_overshoot, session-drift ratchets) and re-measure spawn + sched_latency_*; insns_page_fault closed at 1531 (down from 1721)"
+owner_decision_needed = true
+summary = "All M3 metrics now beat <= 0.85x Linux (net_rtt 8.07 us = 0.789x, net_tx 2.61M, net_tx_confined 2.56M, insns_page_fault 1539, spawn 14.86 us = 0.803x, spawn_p99 19.45 us = 0.321x, sched_latency_p999 47.6 us = 0.059x, sched_latency_max 196.6 us = 0.075x, blk_read4k_qd1 3.54 us = 0.688x). Only boot_userspace (pre-IOMMU 13.771 ms ratchet vs ~18-20 ms post-IOMMU, owner decision needed) and idle-host re-verification of M2 host-drift ratchets remain before flipping MILESTONE to 3"
 
 [[item]]
 id = "M3-05"
@@ -17,7 +17,7 @@ milestone = 3
 repo = "kernel"
 priority = "P1"
 owner_decision_needed = false
-summary = "Topology in RootInfo, per-AddressSpace map lock, page-table unmap_range + selective TLB shootdown, aarch64 hot-path parity (local Inspect, local private single-frame Unmap, IPC_RECV_TYPES, and 25 us idle-watch cap landed)"
+summary = "Topology in RootInfo, per-AddressSpace map lock, page-table unmap_range + selective TLB shootdown, aarch64 hot-path parity (local Inspect, local private single-frame Unmap, IPC_RECV_TYPES, lazy AddressSpace table zeroing, and 200 us idle-watch cap with Watch::expired decay landed)"
 
 [[item]]
 id = "M3-06"
@@ -25,7 +25,7 @@ milestone = 3
 repo = "system"
 priority = "P1"
 owner_decision_needed = false
-summary = "Topology-aware LLC-pinned data-plane placement in init, event-driven block/connect/accept (remove remaining clock polls), devmgr taking device IOMMU fault notifications directly (per-driver SchedContext across secondary CPUs landed)"
+summary = "Topology-aware LLC-pinned data-plane placement in init, event-driven block/connect/accept (remove remaining clock polls), devmgr taking device IOMMU fault notifications directly (per-driver isolated SchedContexts on CPU 0, Prepared shared read-only ELF frames, and opt-in F_RING_EVENT_IDX / Interrupt::quiet landed)"
 
 [[item]]
 id = "M3-07"
@@ -41,7 +41,7 @@ milestone = 3
 repo = "os"
 priority = "P2"
 owner_decision_needed = false
-summary = "Bring --fast --fresh under 60s by merging compatible guest boots and fixing hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM)"
+summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM); --fast --fresh budget closed at 48 s (< 60 s gate)"
 
 [[item]]
 id = "M4-01"
