@@ -44,14 +44,6 @@ owner_decision_needed = false
 summary = "Verify tcp_cpu_gb <= 0.85x Linux on idle KVM host (idle-watch cap, SMP placement, zero-copy netd RX, and O(1) TCP grown/deadline landed) and investigate hosted virtio-net HTTP stall"
 
 [[item]]
-id = "M4-02"
-milestone = 4
-repo = "system"
-priority = "P0"
-owner_decision_needed = false
-summary = "Per-owner minted attenuated capabilities in init/remote (S4), block describe of secrets/key services, static net.config file, pipelined 64 KiB streaming remote deploy directly into init lent frame"
-
-[[item]]
 id = "M4-03"
 milestone = 4
 repo = "idl"
