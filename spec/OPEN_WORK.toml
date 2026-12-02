@@ -4,14 +4,6 @@
 # Performance gaps live in os/bench/open.tsv.
 
 [[item]]
-id = "M3-01"
-milestone = 3
-repo = "os"
-priority = "P0"
-owner_decision_needed = true
-summary = "All M3 metrics now beat <= 0.85x Linux (net_rtt 8.07 us = 0.789x, net_tx 2.61M, net_tx_confined 2.56M, insns_page_fault 1539, spawn 14.86 us = 0.803x, spawn_p99 19.45 us = 0.321x, sched_latency_p999 47.6 us = 0.059x, sched_latency_max 196.6 us = 0.075x, blk_read4k_qd1 3.54 us = 0.688x). Only boot_userspace (pre-IOMMU 13.771 ms ratchet vs ~18-20 ms post-IOMMU, owner decision needed) and idle-host re-verification of M2 host-drift ratchets remain before flipping MILESTONE to 3"
-
-[[item]]
 id = "M3-05"
 milestone = 3
 repo = "kernel"
