@@ -36,6 +36,62 @@ owner_decision_needed = false
 summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM, remote silent connections outliving 14 s); --fast --fresh budget closed at 48 s (< 60 s gate)"
 
 [[item]]
+id = "M5-02"
+milestone = 5
+repo = "system"
+priority = "P0"
+owner_decision_needed = false
+summary = "Capability-native filesystem: silica.fs.{Directory,File} IDL (per-program directory caps, O(1) CapRevoke, lent-Frame bulk I/O) and CoW checksummed native fsd with block-boundary crash-cut consistency, full-disk clean errors, and 10 min fuzzing"
+
+[[item]]
+id = "M5-03"
+milestone = 5
+repo = "system"
+priority = "P1"
+owner_decision_needed = false
+summary = "Content-addressed read-only package store (pkgstore, BLAKE2s-256 verified) and sandboxed interop FS drivers (FAT32/exFAT read-write, ext4/ISO9660 read-only, 10 min fuzzed)"
+
+[[item]]
+id = "M5-04"
+milestone = 5
+repo = "kernel"
+priority = "P0"
+owner_decision_needed = false
+summary = "UEFI Secure/Measured Boot (Ed25519 slot verification + TPM2 PCR extension in boot-uefi) and block-layer AEAD FDE filter (cryptblk in ASPACE_ISOLATED, TPM2 PCR + passphrase sealing)"
+
+[[item]]
+id = "M5-05"
+milestone = 5
+repo = "system"
+priority = "P0"
+owner_decision_needed = false
+summary = "GPT disk installer (ESP + Slot A/B + encrypted CoW data) and atomic A/B OS updater with trial boot and corrupt-B automatic rollback"
+
+[[item]]
+id = "M5-06"
+milestone = 5
+repo = "kernel"
+priority = "P0"
+owner_decision_needed = false
+summary = "Stable C-ABI libsys + silica.h and Rust std PAL (x86_64/aarch64-unknown-silica) over native IDL capabilities; unmodified Rust std program passes with directory grant enforcement and mid-run CapRevoke"
+
+[[item]]
+id = "M5-07"
+milestone = 5
+repo = "system"
+priority = "P1"
+owner_decision_needed = false
+summary = "WASI Preview 2 component runtime (wasmi/wasmtime) mapping WASI handles 1:1 onto Silica capabilities with directory grant enforcement, Untyped bounds, and mid-run revocation"
+
+[[item]]
+id = "M5-08"
+milestone = 5
+repo = "os"
+priority = "P1"
+owner_decision_needed = false
+summary = "M5 exit gate: wire 2 MiB core-text.bin ceiling in size.sh, lock Linux storage baselines (open/read/close, 4 KiB write+sync p99, metadata ops) and beat Linux <= 0.85x, declare MILESTONE = 5"
+
+[[item]]
 id = "M8-01"
 milestone = 8
 repo = "kernel"
