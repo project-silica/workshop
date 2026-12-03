@@ -36,14 +36,6 @@ owner_decision_needed = false
 summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM, remote silent connections outliving 14 s); --fast --fresh budget closed at 48 s (< 60 s gate)"
 
 [[item]]
-id = "M4-03"
-milestone = 4
-repo = "idl"
-priority = "P1"
-owner_decision_needed = false
-summary = "IDL v2 codegen ergonomics: scopes/requires/deprecated + Status::PermissionDenied, Caller badge in dispatch, ReplyOrPark, NoCap Array, encoded_len(), TypedEndpoint, buffer-decoupled Client (silica-idlc schema --format json landed)"
-
-[[item]]
 id = "M4-04"
 milestone = 4
 repo = "system"
