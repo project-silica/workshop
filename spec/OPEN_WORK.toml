@@ -36,14 +36,6 @@ owner_decision_needed = false
 summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM, remote silent connections outliving 14 s); --fast --fresh budget closed at 48 s (< 60 s gate)"
 
 [[item]]
-id = "M4-05"
-milestone = 4
-repo = "system"
-priority = "P2"
-owner_decision_needed = false
-summary = "e1000e checksum/TSO offloads, authenticated time (NTS), RFC 5227 duplicate-address probing, TCP keepalive, 24h mixed soak, server idle-memory gate"
-
-[[item]]
 id = "M8-01"
 milestone = 8
 repo = "kernel"
