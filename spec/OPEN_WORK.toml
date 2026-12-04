@@ -49,7 +49,7 @@ milestone = 5
 repo = "kernel"
 priority = "P0"
 owner_decision_needed = false
-summary = "UEFI Secure/Measured Boot (Ed25519 slot verification + TPM2 PCR extension in boot-uefi) and block-layer AEAD FDE filter (cryptblk in ASPACE_ISOLATED, TPM2 PCR + passphrase sealing)"
+summary = "UEFI verified and measured boot, failing closed (hybrid Ed25519 + ML-DSA-87 over kernel, archive and command line with a rollback epoch; TPM2 PCR extension in boot-uefi) and a TPM2 PCR-policy key slot plus a recovery-key slot for the data volume (the volume itself is sealed by the filesystem since M5-02: no block filter)"
 
 [[item]]
 id = "M5-05"
@@ -81,7 +81,7 @@ milestone = 5
 repo = "os"
 priority = "P1"
 owner_decision_needed = false
-summary = "M5 exit gate: wire 2 MiB core-text.bin ceiling in size.sh, lock Linux storage baselines (open/read/close, 4 KiB write+sync p99, metadata ops) and beat Linux <= 0.85x, declare MILESTONE = 5"
+summary = "M5 exit gate: fsd cache memory lent by need instead of a fixed 16 MiB start (3 MiB of cache today), extent runs instead of one item per 4 KiB block; wire 2 MiB core-text.bin ceiling in size.sh, lock Linux storage baselines (open/read/close, 4 KiB write+sync p99, metadata ops) and beat Linux <= 0.85x, declare MILESTONE = 5"
 
 [[item]]
 id = "M8-01"
