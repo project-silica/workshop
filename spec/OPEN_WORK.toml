@@ -33,7 +33,7 @@ milestone = 3
 repo = "os"
 priority = "P2"
 owner_decision_needed = false
-summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM, remote silent connections outliving 14 s); --fast --fresh budget closed at 48 s (< 60 s gate)"
+summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM, remote silent connections outliving 14 s, remote: the session of a netd update not reset within 1 s of the new stack saying so, pre-merge on hosted runners twice on 2026-12-04); --fast --fresh budget closed at 48 s (< 60 s gate)"
 
 [[item]]
 id = "M5-03"
@@ -42,14 +42,6 @@ repo = "system"
 priority = "P1"
 owner_decision_needed = false
 summary = "Content-addressed read-only package store (pkgstore, BLAKE2s-256 verified) and sandboxed interop FS drivers (FAT32/exFAT read-write, ext4/ISO9660 read-only, 10 min fuzzed)"
-
-[[item]]
-id = "M5-04"
-milestone = 5
-repo = "kernel"
-priority = "P0"
-owner_decision_needed = false
-summary = "UEFI verified and measured boot, failing closed (hybrid Ed25519 + ML-DSA-87 over kernel, archive and command line with a rollback epoch; TPM2 PCR extension in boot-uefi) and a TPM2 PCR-policy key slot plus a recovery-key slot for the data volume (the volume itself is sealed by the filesystem since M5-02: no block filter)"
 
 [[item]]
 id = "M5-05"
