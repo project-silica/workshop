@@ -36,14 +36,6 @@ owner_decision_needed = false
 summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM, remote silent connections outliving 14 s); --fast --fresh budget closed at 48 s (< 60 s gate)"
 
 [[item]]
-id = "M5-02"
-milestone = 5
-repo = "system"
-priority = "P0"
-owner_decision_needed = false
-summary = "Capability-native filesystem: silica.fs.{Directory,File} IDL (per-program directory caps, O(1) CapRevoke, lent-Frame bulk I/O) and CoW checksummed native fsd with block-boundary crash-cut consistency, full-disk clean errors, and 10 min fuzzing"
-
-[[item]]
 id = "M5-03"
 milestone = 5
 repo = "system"
