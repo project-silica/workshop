@@ -11,9 +11,10 @@
 | kernel | `roottest/src/` | The in-OS test program: deliberate faults, thread entries, code it writes and runs |
 | kernel | `kernel-core/tests/support/`, `kernel-core/src/proofs.rs`, `kernel-core/src/exhaustive.rs` | Host memory presented to the kernel as physical memory in tests and proofs |
 | kernel | `kernel-core/tests/loom_models.rs` | State a modelled lock protects, as a loom `UnsafeCell` |
-| system | `rt/src/` | Process entry and panic handler; the IPC buffer; `mem` (own/lent memory as `Mmio`, buddy blocks, `SharedMemory` and `OwnedObject` drop); `heap`; `mmio`, `ring`, `log`, `random` |
+| system | `rt/src/` | Process entry and panic handler; the IPC buffer (and a reply written in place there); `memcpy`/`memmove` (`arch/x86_64_copy.rs`); `mem` (own/lent memory as `Mmio`, buddy blocks, `SharedMemory` and `OwnedObject` drop); `heap`; `mmio`, `ring`, `log`, `random` |
 | system | `proc/src/` | Filling a child's memory through the parent's scratch mapping; the root task's view of the ramdisk |
-| system | `init/src/`, `systest/src/`, `stress/src/`, `devmgr/src/` | Program entry symbols; destroying objects the program made; `devmgr`: firmware tables and configuration space |
+| system | `hosted/src/` | The hosted ABI (`sys_*`, `silica_*`): pointers and lengths a program passes, thread stacks and thread-local data laid out in its memory, the thread pointer, its image's TLS segment, futex words |
+| system | `init/src/`, `systest/src/`, `stress/src/`, `devmgr/src/`, `hostedcheck/src/`, `wasicheck/src/` | Program entry symbols; destroying objects the program made; `devmgr`: firmware tables and configuration space |
 | system | `storage/fs/tests/memory.rs` | A counting allocator: the engine holds no more memory than its configuration says |
 | system | `drivers/framework/src/` | Device registers and DMA memory as `Mmio`; drivers go through those accessors |
 | system | `rt/fuzz/fuzz_targets/`, `drivers/framework/fuzz/fuzz_targets/`, `drivers/nvme/fuzz/fuzz_targets/`, `drivers/e1000e/fuzz/fuzz_targets/`, `devmgr/fuzz/fuzz_targets/` | Host memory standing in for registers and shared memory a hostile device or peer writes |

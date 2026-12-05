@@ -65,7 +65,7 @@ All integers are little-endian, unaligned, no padding (one forward pass, zero al
 - **`option<T>`:** `0` (absent) or `1` followed by `T`.
 - **`cap` / `cap<T>` / `endpoint<P>`:** 1-byte index (`0, 1, 2, ...` strictly in encoding order) into the kernel message's sideband capability list. Every transferred capability must be referenced once (`UnusedCap` otherwise). Capabilities **move** (not `Clone`). Decoding checks `Capability::object_type()`: `cap<T>` requires `Some("T")`, `endpoint<P>` requires `Some("Endpoint")`, `cap` accepts any; `None` fails closed (`CapTypeUntold`).
 
-**Limits:** max `4000` bytes including header (500 IPC words; bulk data uses `cap<Frame>`), max `4` capabilities, max nesting depth `32`. Raising limits is additive; lowering is not.
+**Limits:** max `8000` bytes including header (1000 IPC words, a two-page IPC buffer: a 4 KiB page of data and its call in one message; more uses `cap<Frame>`), max `4` capabilities, max nesting depth `32`. Raising limits is additive; lowering is not.
 **Total decoding:** zero panics, zero allocations (views borrow input); reject counts exceeding remaining bytes before iterating.
 
 ### 3.1 Normative Known-Answer Vectors (`sample.Echo`, version 1)
@@ -96,7 +96,7 @@ Never rename, reorder, retype, change an ordinal/enum width/error type, or decre
 
 ## 5. Transport Contract
 
-Native IPC puts exact byte length in the IPC label, pads the final word with zeros, and verifies `label <= buf.len() && label <= 4000` against kernel-delivered words before copying.
+Native IPC puts exact byte length in the IPC label, pads the final word with zeros, and verifies `label <= buf.len() && label <= 8000` against kernel-delivered words before copying.
 
 Uniform `TransportError` variants on `CallError<E>`:
 - `revoked`: endpoint cap invalid or revoked mid-call
@@ -115,7 +115,7 @@ Every method doc must state retry safety after `peer_gone`/`cancelled`; every pr
 - **Scopes & protocol marker:** `pub struct Protocol;`, `pub type TypedEndpoint<C> = silica_idl_rt::TypedEndpoint<Protocol, C>;`, and `pub mod scope` (`UPPER_SNAKE_CASE` `u64` bitmasks) when `scopes` is declared.
 - **Methods:** `MRequest` and `MReply` with `ORDINAL`, `encoded_len(&self) -> usize`, `encode_message` (two-phase: `encode(&self, e)` then `move_caps(self, caps)` by value), `decode_message(msg, caps: CapList<C>)` (takes `CapList` by value, drops unused caps). Deprecated methods emit `#[deprecated]` on client methods.
 - **Client / Server / Dispatch:**
-  - `Client<T, C>` wraps `ClientCore` (`From<T>`), returning `Result<MReply, CallError<E>>`; `BorrowedClient<'b, T, C>` wraps `BorrowedClientCore` using a caller-supplied `&'b mut [u8]` buffer.
+  - `Client<T: Transport<C>, C>` wraps `ClientCore` (`From<T>`), whose message buffer is the transport's `Transport::Message` (`Inline`: in the client; Silica's `Channel`: pooled), returning `Result<MReply, CallError<E>>`; `BorrowedClient<'b, T, C>` wraps `BorrowedClientCore` using a caller-supplied `&'b mut [u8]` buffer.
   - `Server<C>` has one method per protocol method returning `MReply` or `Result<MReply, E>`; `CallerServer<C>` receives `Caller` and returns `ReplyOrPark<...>`.
-  - `dispatch(server, request, caps, reply, reply_caps) -> usize` and `dispatch_scoped(server, caller, ...)` are infallible (returning `permission_denied` when `requires` fails); `dispatch_with_caller(server, caller, ...) -> DispatchResult` handles `ReplyOrPark::Park` -> `DispatchResult::Parked`.
+  - `dispatch(server, request, caps, reply, reply_caps) -> usize` and `dispatch_scoped(server, caller, ...)` are infallible (returning `permission_denied` when `requires` fails); their `reply` is any `ReplyBuf` (a byte slice, or the transport's IPC buffer), asked for only after the method returns, so a reply is written where the kernel takes it from; `dispatch_with_caller(server, caller, ...) -> DispatchResult` handles `ReplyOrPark::Park` -> `DispatchResult::Parked`.
 - **Module & reserved names:** file `<segments_snake>.rs`, module `<last_segment_snake>`, constants `NAME` and `VERSION`. Rejects structs/enums named `BorrowedClient`, `C`, `CallerServer`, `Client`, `Protocol`, `S`, `Server`, `T`, `TypedEndpoint`, or colliding with `MRequest`/`MReply`, duplicate `CamelCase` variants, or variant `unknown`.
