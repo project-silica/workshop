@@ -36,28 +36,12 @@ owner_decision_needed = false
 summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM, remote silent connections outliving 14 s, remote: the session of a netd update not reset within 1 s of the new stack saying so, pre-merge on hosted runners twice on 2026-12-04); --fast --fresh budget closed at 48 s (< 60 s gate)"
 
 [[item]]
-id = "M5-05"
+id = "M5-05-data-disk"
 milestone = 5
 repo = "system"
-priority = "P0"
+priority = "P2"
 owner_decision_needed = false
-summary = "GPT disk installer (ESP + Slot A/B + encrypted CoW data) and atomic A/B OS updater with trial boot and corrupt-B automatic rollback"
-
-[[item]]
-id = "M5-06"
-milestone = 5
-repo = "kernel"
-priority = "P0"
-owner_decision_needed = false
-summary = "Stable C-ABI libsys + silica.h and Rust std PAL (x86_64/aarch64-unknown-silica) over native IDL capabilities; unmodified Rust std program passes with directory grant enforcement and mid-run CapRevoke"
-
-[[item]]
-id = "M5-07"
-milestone = 5
-repo = "system"
-priority = "P1"
-owner_decision_needed = false
-summary = "WASI Preview 2 component runtime (wasmi/wasmtime) mapping WASI handles 1:1 onto Silica capabilities with directory grant enforcement, Untyped bounds, and mid-run revocation"
+summary = "fsd mounts the first Silica data partition the partitions service lists; with two installed disks in a machine (an install medium left in) it should take the booted disk's (boot.slot names it by GPT GUID, which silica.block.Partitions does not list yet)"
 
 [[item]]
 id = "M5-08"
