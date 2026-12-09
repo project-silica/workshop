@@ -33,7 +33,7 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 ## 3. Performance & Size Gates
 
 ### 3.1 Benchmark Rules (`tools/bench.sh`)
-- **Hardware-limit self-measurement (no Linux benchmark target):** Every metric is judged against the physical limits of the hardware given to it (instruction/cycle floor, cache/TLB budget, storage/NIC wire rates, DRAM bandwidth, scaling) and against Silica's own best in `os/bench/ratchet.tsv`. Never gate against Linux or stop optimizing because another OS is slower (the Cobra Effect); profile every hot path until only hardware or guarantee work remains.
+- **Hardware-limit self-measurement (no Linux benchmark target):** Every metric is judged against the physical limits of the hardware given to it (`os/bench/roofline.tsv`: instruction/cycle floor, cache/TLB budget, storage/NIC wire rates, DRAM bandwidth, scaling) and against Silica's own best (`os/bench/ratchet.tsv`). `ratchet.tsv` blocks regressions; `roofline.tsv` + `tools/profile.sh --roofline` prevent self-ratchet complacency. Never gate against Linux or stop optimizing because another OS is slower (the Cobra Effect); profile every hot path until only hardware or guarantee work remains.
 - **Instruction counts (`insns_*`):** Exact, accelerator-independent, gated under TCG and KVM (`±1` insn jitter; `±2` for `insns_page_fault`). Always profile count increases with `tools/profile.sh`.
 - **Timings (KVM only, idle tuned host):** `host_tune` + `host_shield` required. Default `--runs 5` (`10,000+` micro-bench iterations; `2,048` for `fault`).
 - **Ratchets (`os/bench/ratchet.tsv`):** Best recorded result per metric. Regression past `max(3 * MAD, repeat% of best)` fails (`repeat` default `1%`; `25%`/`40%` for host-jitter timer/sched metrics).

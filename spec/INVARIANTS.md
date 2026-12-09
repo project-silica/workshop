@@ -42,6 +42,7 @@ Raising any ceiling requires explicit human approval and recorded measurement.
 - **Kernel contains ONLY:** address spaces/page tables, threads, scheduling, capabilities, IPC (`Call`/`Send`/`Recv`/`ReplyRecv`/`SignalRecv`), interrupt routing, timers, IOMMU programming, exception delivery, boot handoff, read-only telemetry/crash record. Zero filesystems, network stack, device drivers (beyond IRQ controller, timer, early serial), naming, or security policy.
 - **10 Object Types (final):** `Untyped`, `CapSpace`, `Thread`, `AddressSpace`, `Frame`, `Endpoint`, `Notification`, `SchedContext`, `Hw`, `Vcpu`.
 - **64-bit only:** `x86-64-v3` (NX, x2APIC, XSAVE, invariant TSC), `aarch64` (Armv8.0+, PAN where present), `riscv64` (M8). No 32-bit/compat mode, no POSIX/Linux/Wayland emulation layers.
+- **Zero Shadow-POSIX boundary (`hosted/` & WASI):** `hosted/` and WASI adapters expose only explicit capability-scoped handles (directory caps, typed channels, streams, clocks) — never ambient paths, global `errno`/FD tables, `fork`/`exec`, `ioctl`, `chmod`/`uid`, or POSIX signals. Any port requiring POSIX semantics lives out-of-tree or is redesigned to native IDL protocols.
 - **Deleted legacy -> Silica replacement:**
   - `fork`/`exec` -> `spawn(image, caps)`
   - `uid 0` / ambient root / `sudo` -> typed capabilities + scoped broker/policy
