@@ -9,7 +9,7 @@ milestone = 3
 repo = "kernel"
 priority = "P1"
 owner_decision_needed = false
-summary = "Topology in RootInfo, per-AddressSpace map lock, page-table unmap_range + selective TLB shootdown, aarch64 hot-path parity (local Inspect, local private single-frame Unmap, IPC_RECV_TYPES, lazy AddressSpace table zeroing, and 200 us idle-watch cap with Watch::expired decay landed)"
+summary = "Per-AddressSpace map lock, page-table unmap_range, aarch64 hot-path parity (RootInfo::cpu_llc topology, selective <=16-page TLB shootdowns, local Inspect, local private single-frame Unmap, IPC_RECV_TYPES, lazy AddressSpace table zeroing, and 200 us idle-watch cap with Watch::expired decay landed)"
 
 [[item]]
 id = "M3-06"
@@ -17,7 +17,7 @@ milestone = 3
 repo = "system"
 priority = "P1"
 owner_decision_needed = false
-summary = "Topology-aware LLC-pinned data-plane placement in init, event-driven block/connect/accept (remove remaining clock polls), devmgr taking device IOMMU fault notifications directly (per-driver isolated SchedContexts on CPU 0, Prepared shared read-only ELF frames, and opt-in F_RING_EVENT_IDX / Interrupt::quiet landed)"
+summary = "Event-driven block/connect/accept (remove remaining clock polls) (LLC-aware placement via place_by_llc, direct devmgr IOMMU fault notifications via DMA_FAULTS, per-driver isolated SchedContexts on CPU 0, Prepared shared read-only ELF frames, and opt-in F_RING_EVENT_IDX / Interrupt::quiet landed)"
 
 [[item]]
 id = "M3-07"
@@ -49,4 +49,4 @@ milestone = 8
 repo = "kernel"
 priority = "P3"
 owner_decision_needed = false
-summary = "Real-hardware confinement: VT-d RMRR + multi-segment, AMD-Vi (IVRS), Arm SMMUv3, CET/PAC/BTI, aarch64 sbsa-gwdt watchdog, riscv64 HAL"
+summary = "Real-hardware confinement: multi-segment VT-d, AMD-Vi (IVRS), Arm SMMUv3, CET/PAC/BTI, aarch64 sbsa-gwdt watchdog, riscv64 HAL (ACPI DMAR Type 1 RMRR parser + reservation and boot.sh --bare-metal-image landed)"
