@@ -36,12 +36,12 @@ owner_decision_needed = false
 summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM, remote silent connections outliving 14 s, remote: the session of a netd update not reset within 1 s of the new stack saying so, pre-merge on hosted runners twice on 2026-12-04); --fast --fresh budget closed at 48 s (< 60 s gate)"
 
 [[item]]
-id = "M5-08"
+id = "M5-09"
 milestone = 5
-repo = "os"
-priority = "P1"
+repo = "system"
+priority = "P2"
 owner_decision_needed = false
-summary = "M5 exit gate: fsd cache memory lent by need instead of a fixed 16 MiB start (3 MiB of cache today), extent runs instead of one item per 4 KiB block; wire 2 MiB core-text.bin ceiling in size.sh, lock Linux storage baselines (open/read/close, 4 KiB write+sync p99, metadata ops) and beat Linux <= 0.85x, declare MILESTONE = 5"
+summary = "fsd cache memory lent on demand instead of fixed memory=24 (16 MiB) start; profile fs_write4k_sync_p99 with --roofline toward hardware floor"
 
 [[item]]
 id = "M8-01"

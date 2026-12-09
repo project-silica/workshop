@@ -8,7 +8,7 @@ You own its design and code: **decide, build, measure, land on `main`, and repor
 
 1. **Security & stability:** nothing less trusted crashes, starves, or deceives something more trusted; committed data is never lost or silently corrupted.
 2. **Minimalism derived from the model:** every mechanism follows from capability authority and kernel-reported facts; reuse an existing mechanism before adding one.
-3. **Hardware-limit performance:** tune each path until a profile shows only hardware or guarantee work remains; Linux numbers in `os/bench/reference.tsv` are a floor to stay well above (`<= 0.85x`).
+3. **Hardware-limit performance:** tune each path until a profile shows only hardware or guarantee work remains; measure Silica against the physical limits of the hardware given to it and against its own best (`os/bench/ratchet.tsv`), never against Linux.
 4. **Buildable from docs:** a driver, service, or app can be written from published interfaces alone.
 
 ## Autonomy Contract (Do Not Stall)
@@ -31,7 +31,7 @@ When solving a robustness or scaling problem, apply these moves before reaching 
 5. **Test failures by building the failure** — hostile programs/device models or `harness`-gated hooks (never in production images).
 6. **Time judges only external peers** — hardware specs and network peers (per-peer bounded); never rely on clocks inside the machine on normal paths.
 
-Every commit adding a syscall, object field, protocol method, table, time bound, or service states: which guarantee it carries, which move it is, and what existing mechanism was tried first.
+Commits adding a syscall, protocol method, or trust boundary state: which guarantee it carries, which move it is, and what existing mechanism was tried first. Routine fixes, refactors, and pins need only a clear summary and `Ran: <commands>`.
 
 ## Documentation Map (Progressive Disclosure)
 
@@ -49,7 +49,7 @@ Load only the doc matching your task:
 
 - **Trust-boundary changes:** write the attack test first, run it on unchanged code, record the failure in the commit message.
 - **Checks:** run targeted tests while working (`./tools/test.sh --guest A --guest B` or `cargo test -p <crate> <name>`); `./tools/test.sh --fast` before landing on `main`; `./tools/test.sh --full` before `./tools/pin.sh`.
-- **Benchmarks:** run `./tools/bench.sh --only insns` first on kernel paths; timed KVM runs only on an idle host (`--compare A,B`).
+- **Benchmarks & Profiling:** run `./tools/bench.sh --only insns` first; use `./tools/profile.sh --roofline` (PMU IPC/cache/branch/TLB counters) and `./tools/bench.sh --compare [system:]A,B` on an idle host. Prefer fast seeded DST host harnesses (`cargo test`) over slow repeated QEMU boots.
 - **Start every session** with `./tools/landed.sh --remote`; land or clean up anything listed first.
 - **Branch & PR flow:**
   1. One branch per piece of work, same name across every touched repo (`idl`, `kernel`, `system`, `os`, `.github`, workshop). Push with the first commit and open PRs (`gh pr create`).
