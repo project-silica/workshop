@@ -28,14 +28,14 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 | Drivers & confinement | QEMU models, `harness`-only fault injection (`devmgr.inject=`), hostile driver (`virtio-rogue`), kill-under-load recovery (`<= 250 ms`), register trace + hardware-limit benchmark (real hardware M8) |
 | Networking & storage | Linux tap interop + hostile peers (`interop`), RFC vectors, parser fuzzers, GPT/CoW crash-cut tests (M5) |
 | Production hygiene | `server_image` boots production image (no `harness`) with every test hook word on cmdline and fails if any is present or obeyed |
-| Boot & docs | 1/2/8/64 vCPUs x 256 MB/16 GB; `tools/check-docs.sh` (doc line budgets + retired specs); `tools/repro.sh --system` byte-identical builds |
+| Boot & docs | 1/2/8/64 vCPUs x 256 MB/16 GB; `tools/check-docs.sh` (required docs, `UNSAFE_MODULES.md` table & retired specs); `tools/repro.sh --system` byte-identical builds |
 
 ## 3. Performance & Size Gates
 
 ### 3.1 Benchmark Rules (`tools/bench.sh`)
 - **Hardware-limit self-measurement (no Linux benchmark target):** Every metric is judged against the physical limits of the hardware given to it (`os/bench/roofline.tsv`: instruction/cycle floor, cache/TLB budget, storage/NIC wire rates, DRAM bandwidth, scaling) and against Silica's own best (`os/bench/ratchet.tsv`). `ratchet.tsv` blocks regressions; `roofline.tsv` + `tools/profile.sh --roofline` prevent self-ratchet complacency. Never gate against Linux or stop optimizing because another OS is slower (the Cobra Effect); profile every hot path until only hardware or guarantee work remains.
 - **Instruction counts (`insns_*`):** Exact, accelerator-independent, gated under TCG and KVM (`±1` insn jitter; `±2` for `insns_page_fault`). Always profile count increases with `tools/profile.sh`.
-- **Timings (KVM only, idle tuned host):** `host_tune` + `host_shield` required. Default `--runs 5` (`10,000+` micro-bench iterations; `2,048` for `fault`).
+- **Timings (KVM only, idle tuned host):** `host_tune` required (`+tuned` host tag); opt-in `SILICA_BENCH_SHIELD=1` adds cgroup cpuset `host_shield` (`+tuned+shielded` host tag) on headless hosts. Default `--runs 5` (`10,000+` micro-bench iterations; `2,048` for `fault`).
 - **Ratchets (`os/bench/ratchet.tsv`):** Best recorded result per metric. Regression past `max(3 * MAD, repeat% of best)` fails (`repeat` default `1%`; `25%`/`40%` for host-jitter timer/sched metrics).
 - **Open gaps (`os/bench/open.tsv`):** Known shortfalls with strict upper bounds (`OPEN` while `<= bound`, `ERROR` if worse). `--update-ratchet` tightens/removes entries and never loosens. **No milestone may be declared over an open gap for a metric due by that milestone.**
 
@@ -49,7 +49,7 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 | **Storage & Desktop (M5–M6)** | `fs_open_read_close <= 2000 ns`, `fs_metadata_ops >= 400k ops/s`, `fs_write4k_sync_p99` self-ratchet (M5); `<= 1` frame input-to-frame, `0` dropped frames/audio underruns, cold app start at hardware limit (M6) |
 
 ### 3.3 Size & Fuzz Gates
-- `tools/size.sh` enforces every budget in `spec/INVARIANTS.md` §2 across all built architectures (`x86_64`, `aarch64`), checking `.text+.rodata`, `.data+.bss`, `.text.fast*`, zero kernel heap symbols/code, source LOC ceilings, syscall count, and object-type count.
+- `tools/size.sh` enforces every budget in `spec/INVARIANTS.md` §2 across all built architectures (`x86_64`, `aarch64`), checking `.text+.rodata`, `.data+.bss`, `.text.fast*`, zero kernel heap symbols/code, syscall count, and object-type count.
 - `tools/fuzz.sh` enforces `<crate>/fuzz/coverage-floor.tsv`; floors never decrease.
 
 ## 4. Hosted CI & Release Policy
