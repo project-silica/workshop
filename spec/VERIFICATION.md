@@ -9,13 +9,13 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 | Trigger | Command |
 | --- | --- |
 | Iterating on one path | `./tools/test.sh --guest NAME` or `cargo test -p <crate> <name>` |
-| Before landing on `main` | `./tools/test.sh --fast` (lint, host & DST tests, all-arch builds, `arch_boundary`, fast x86_64 guests, `unsafe`, `no_python`, `docs`, `size`) |
-| Before `./tools/pin.sh` | `./tools/test.sh --full` (x86_64 guest/boot matrix, all-arch builds, Miri, Loom, tool tests; use `--only <axis>` to run `guests`, `aarch64`, `formal`, `miri`, `loom`, `kani`, `fuzz`, `bench`, or `tools` independently) |
+| Before landing on `main` | `./tools/test.sh --fast` (lint, host & DST tests, x86_64 builds, `arch_boundary`, fast x86_64 guests, `unsafe`, `no_python`, `docs`, `size`) |
+| Before `./tools/pin.sh` | `./tools/test.sh --full` (x86_64 guest/boot matrix, x86_64 builds, Miri, Loom, tool tests; use `--only <axis>` to run `guests`, `aarch64`, `formal`, `miri`, `loom`, `kani`, `fuzz`, `bench`, or `tools` independently) |
 | After touching any parser/boundary | `./tools/fuzz.sh --repo <repo>` (10 min/target clean; coverage floors never drop) |
 | After touching a measured path | `./tools/bench.sh --only insns`, then KVM timings (`--compare A,B`) on idle host |
-| Declaring a milestone | `SILICA_MILESTONE=<n> ./tools/test.sh --deep --fresh` (defaults to `--arch all`; adds aarch64/riscv64 runtime boots, fuzzing, Kani, benchmarks) |
+| Declaring a milestone | `SILICA_MILESTONE=<n> ./tools/test.sh --deep --fresh` (defaults to `--arch x86_64`; adds fuzzing, Kani, benchmarks) |
 
-**Architecture focus without lock-in (`--arch x86_64|all`):** `--fast` and `--full` default to `--arch x86_64` for QEMU guest boots so Intel/AMD iteration runs at native KVM speed, while `kernel.build` (`x86_64`, `aarch64`, `riscv64`), `size.sh`, and `arch_boundary` (zero stray `target_arch` in `kernel-core`, `abi`, `idl`, or portable `system` crates) remain mandatory on every run. `--deep`, nightly CI, and `--arch all` run the full `aarch64`/`riscv64` QEMU TCG runtime suites.
+**Architecture focus without lock-in (`--arch x86_64|all`):** `--fast`, `--full`, `--deep`, and nightly CI all default to `--arch x86_64` (zero `aarch64`/`riscv64` cross-builds or QEMU TCG emulation), while `arch_boundary` (zero stray `target_arch` in `kernel-core`, `abi`, `idl`, or portable `system` crates) continues to guard portability cheaply. `--arch all` remains opt-in when cross-architecture work is explicitly scoped back in.
 
 ## 2. Verification Oracles by Layer
 
@@ -54,7 +54,7 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 
 ## 4. Hosted CI & Release Policy
 
-- **Hosted CI (`.github/.github/workflows/`):** `pre-merge.yml` detects docs-only changes in a fast gate and otherwise runs 4 sharded `--fast` jobs (with impact-scoped PR guests) + `check-deps.sh`; `nightly.yml` runs 5 parallel axes (`full-x86_64`, `aarch64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). `os/tools/image/Containerfile` (`ubuntu:26.04`) defines the pinned reproducible toolchain image (`tools/toolchain-image.sh check`).
+- **Hosted CI (`.github/.github/workflows/`):** `pre-merge.yml` detects docs-only changes in a fast gate and otherwise runs 4 sharded `--fast` jobs (with impact-scoped PR guests) + `check-deps.sh`; `nightly.yml` runs 4 parallel axes (`full-x86_64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). `os/tools/image/Containerfile` (`ubuntu:26.04`) defines the pinned reproducible toolchain image (`tools/toolchain-image.sh check`).
 - **Versioning:** Platform API (`idl` + `libsys`) uses a monotonically increasing integer **API level**; OS releases use `YYYY.MM.patch` (`release/<version>` on `os`); component repos have no tags/versions.
 - **Release channels (promote tested images without rebuilding):**
   - `nightly`: daily from green nightly `os/main` (from M4)
