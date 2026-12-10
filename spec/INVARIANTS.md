@@ -13,8 +13,8 @@ These rules hold across every trust boundary (syscall, IDL method, wire/disk par
 7. **Fail closed and name why.** Unknown fields, unsupported CPUs/features, damaged archives, and unconfined DMA devices on production images are refused by name.
 8. **Secrets live only where needed and are wiped after use.** Services handling keys/secrets run in `ASPACE_ISOLATED`.
 9. **Attacker-triggerable cost is a security bug**, not a later optimization.
-10. **Authority and configuration arrive as capabilities** or checked manifest fields; boot cmdline holds kernel owner settings only and nothing services read.
-11. **Production images carry zero test machinery.** Fault injection and test hooks compile only behind Cargo feature `harness` and are verified absent by `server_image`.
+10. **Authority, apps, and configuration arrive as capabilities** or checked manifest fields; boot cmdline holds kernel owner settings only, user credentials live in sealed storage, and desktop apps are discovered and launched dynamically via `pkgstore` bundles.
+11. **Production images carry genuine software with zero test machinery.** Fault injection and test hooks compile only behind Cargo feature `harness` (verified absent by `server_image`); user-facing deliverables build and run the real artifact end-to-end rather than placeholder substitutes or demo servers.
 12. **Guarantees beat numbers.** Record any safety-induced perf cost in `os/bench/open.tsv` and win it back in design.
 
 Every trust boundary states its promise beside the code and ships with an attack test that fails when the promise breaks.
@@ -40,7 +40,7 @@ Raising any ceiling requires explicit human approval and recorded measurement.
 - **Kernel contains ONLY:** address spaces/page tables, threads, scheduling, capabilities, IPC (`Call`/`Send`/`Recv`/`ReplyRecv`/`SignalRecv`), interrupt routing, timers, IOMMU programming, exception delivery, boot handoff, read-only telemetry/crash record. Zero filesystems, network stack, device drivers (beyond IRQ controller, timer, early serial), naming, or security policy.
 - **10 Object Types (final):** `Untyped`, `CapSpace`, `Thread`, `AddressSpace`, `Frame`, `Endpoint`, `Notification`, `SchedContext`, `Hw`, `Vcpu`.
 - **64-bit only:** `x86-64-v3` (NX, x2APIC, XSAVE, invariant TSC), `aarch64` (Armv8.0+, PAN where present), `riscv64` (M8). No 32-bit/compat mode, no POSIX/Linux/Wayland emulation layers.
-- **Zero Shadow-POSIX boundary (`hosted/` & WASI):** `hosted/` and WASI adapters expose only explicit capability-scoped handles (directory caps, typed channels, streams, clocks) — never ambient paths, global `errno`/FD tables, `fork`/`exec`, `ioctl`, `chmod`/`uid`, or POSIX signals. Any port requiring POSIX semantics lives out-of-tree or is redesigned to native IDL protocols.
+- **Capability-native runtime boundary (`hosted/` & WASI):** `hosted/` and WASI adapters map language runtimes directly onto explicit capability-scoped handles (directory caps, typed channels, streams, clocks) on native Silica targets. External projects ported to Silica live in dedicated versioned repositories under `project-silica/`, adapt directly to Silica's capability model, and ship as signed `pkgstore` bundles.
 - **Deleted legacy -> Silica replacement:**
   - `fork`/`exec` -> `spawn(image, caps)`
   - `uid 0` / ambient root / `sudo` -> typed capabilities + scoped broker/policy
@@ -60,7 +60,7 @@ Raising any ceiling requires explicit human approval and recorded measurement.
 
 ## 5. Repository DAG, Unsafe & Crate Allowlist
 
-- **Separate Git repos:** `.github`, `idl`, `kernel`, `system`, `os`, `workshop` (spec + `bootstrap.pins`).
+- **Separate Git repos:** `.github`, `idl`, `kernel`, `system`, `os`, `workshop` (spec + `bootstrap.pins`), plus dedicated `project-silica/<name>` repositories for ported/forked userland projects (such as Servo or a self-hosting toolchain) shipped as signed `pkgstore` bundles.
 - **Dependency direction (`tools/check-deps.sh`):**
   - `idl` -> nothing
   - `kernel` -> `idl` only

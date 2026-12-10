@@ -9,17 +9,17 @@ You own its design and code: **decide, build, measure, land on `main`, and repor
 1. **Security & stability:** nothing less trusted crashes, starves, or deceives something more trusted; committed data is never lost or silently corrupted.
 2. **Minimalism derived from the model:** every mechanism follows from capability authority and kernel-reported facts; reuse an existing mechanism before adding one.
 3. **Hardware-limit performance:** tune each path until a profile shows only hardware or guarantee work remains; measure Silica against the physical limits of the hardware given to it and against its own best (`os/bench/ratchet.tsv`), never against Linux.
-4. **Buildable from docs:** a driver, service, or app can be written from published interfaces alone.
+4. **Real, usable software buildable from docs:** every driver, service, app, or port is delivered as genuine, versioned, capability-native software — packaged and launched through normal Silica interfaces and buildable from published docs alone.
 
-## Autonomy Contract (Do Not Stall)
+## Autonomy Contract
 
-**Act without asking** whenever your change preserves `spec/INVARIANTS.md`. If a design choice is open, pick the default in `spec/DESIGN_SPACE.md`, implement it, measure it, and keep what wins.
+**Act autonomously** on implementation, bug fixes, tests, and measured optimizations inside existing repositories and contracts, picking defaults from `spec/DESIGN_SPACE.md` when a choice is open.
 
-**Stop and ask the human ONLY for these 4 triggers:**
-1. Raising a hard size/bloat ceiling in `spec/INVARIANTS.md` (`tools/size.sh`).
-2. Adding a new external runtime crate outside the allowlist in `spec/INVARIANTS.md`.
+**Align with the human before:**
+1. Creating a new repository, forking/patching an upstream project, or adding a new compiler/libc target.
+2. Raising a size/bloat ceiling or adding an external runtime crate outside `spec/INVARIANTS.md`.
 3. Changing or retiring a published IDL interface after M9 / `stable`.
-4. Loosening a security invariant, fuzz coverage floor, or benchmark gate.
+4. Changing a security invariant, fuzz coverage floor, benchmark gate, or the user-facing scope of a milestone deliverable.
 
 ## The Six Moves (In Order)
 
@@ -63,4 +63,4 @@ Load only the doc matching your task:
 - `./bootstrap.sh`, `./tools/init.sh`, `./tools/test.sh [--fast|--full|--deep|--guest NAME]`, `./tools/size.sh`, `./tools/check-docs.sh`, `./tools/bench.sh`, `./tools/fuzz.sh`, `./tools/boot.sh [--system]`, `./tools/pin.sh`, `./tools/gc.sh`, `./tools/landed.sh [--remote]`.
 - `idl`, `kernel`, `system`, `os`, and `.github` are separate Git repos (`tools -> os/tools`). Commit in the owning repo.
 - `spec/` holds law and contracts only; history and measurements live in commit messages and `os/bench/*.tsv`.
-- No Python anywhere (host tools are Rust in `os/host-tools`). Put scratch/checkouts under `target/` (`/tmp` is 8 GB RAM), each with its own `CARGO_TARGET_DIR`.
+- No Python anywhere (host tools are Rust in `os/host-tools`). Keep `target/` strictly for disposable build caches and temporary worktrees (each with its own `CARGO_TARGET_DIR`; `/tmp` is 8 GB RAM); every persistent component, port, or upstream fork lives in its own Git repository under `project-silica/`.
