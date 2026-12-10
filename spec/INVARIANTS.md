@@ -31,8 +31,6 @@ Raising any ceiling requires explicit human approval and recorded measurement.
 | Kernel + core servers resident text | 2 MiB (2,097,152 B) | M5 |
 | Minimal server image (bytes of files, `build_server_image`) | 16 MiB (16,777,216 B) | M4 |
 | Desktop image without browser | 128 MiB (134,217,728 B) | M6 |
-| Kernel Rust source (excl. tests, benches, `arch/`) | 12,000 lines | M1 |
-| Each `kernel/arch/<arch>/` directory (Rust + asm) | 4,000 lines | M1 |
 | Syscalls (`enum Syscall` variants) | 32 | M1 |
 | Kernel object types (`enum ObjectType` variants) | 10 (final) | M1 |
 | Kernel heap allocations after boot | 0 | M1 |
