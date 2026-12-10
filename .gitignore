@@ -11,6 +11,5 @@
 /graphics/
 /desktop/
 /packages/
-/docs/
 # Build caches, logs and per-run tool output.
 /target/
