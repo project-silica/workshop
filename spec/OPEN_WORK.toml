@@ -74,7 +74,7 @@ milestone = 6
 repo = "servo"
 priority = "P1"
 owner_decision_needed = false
-summary = "Servo on silica-sdk: std backend for the SDK (silica-native moved into system/), window controls, set_glass_regions, accessibility bridge, compositor-restart recovery, swgl drawing straight into the lent buffer, a real glow loader, damage tracking, back/forward buttons, web clipboard; request_resize refused rather than clipped"
+summary = "Servo on silica-sdk, remainder (NativeSurface, the std backend, compositor-restart recovery and refused request_resize landed): window controls through request_action, set_glass_regions, accessibility bridge, swgl drawing straight into the lent buffer, a real glow loader, damage tracking, back/forward buttons, web clipboard"
 [[item]]
 id = "M8-01"
 milestone = 8
