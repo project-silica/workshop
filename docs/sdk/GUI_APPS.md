@@ -219,6 +219,8 @@ When `sessiond` launches a `pkgstore` application, capabilities declared in `sil
 | `+1` | `SLOT_SESSION` | `session:observe` | `grants.session()` / `session_client()` |
 | `+2` | `SLOT_AUDIO` | `audio:play` | `grants.audio()` / `audio_client()` |
 | `+3` | `SLOT_DNS` | `net:dns` | `grants.dns()` / `dns_client()` |
-| `+4 + i` | `SLOT_FIRST_DIR + i` | `dir:<name>:r\|rw` | `grants.dir(i)` / `dir_by_name(name)` / `dir_client(i)` / `dir_client_by_name(name)` |
+| `+4` | `SLOT_TCP` | `net:tcp` | `grants.tcp()` / `tcp_client()` |
+| `+5` | `SLOT_BUNDLE` | `bundle:ro` | `grants.bundle()` / `bundle_client()` |
+| `+6 + i` | `SLOT_FIRST_DIR + i` | `dir:<name>:r\|rw` | `grants.dir(i)` / `dir_by_name(name)` / `dir_client(i)` / `dir_client_by_name(name)` |
 
 Any capability **not** declared in `silica-app.toml` is left empty (`Cap::NONE`), so its accessor returns `None`.

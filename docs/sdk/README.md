@@ -17,7 +17,7 @@ Every application—whether a native Rust GUI app, a WASI 0.2 component, or a ca
 
 ## Architecture Overview
 
-1. **Zero Ambient Authority**: At launch, `sessiond` validates your bundle's `silica-app.toml`, enforces a strict Untyped memory ceiling (`memory_bits` in `20..=25`, i.e., 1 MiB to 32 MiB), and mints dedicated **intermediate revocable CSpace handles** for every declared capability.
+1. **Zero Ambient Authority**: At launch, `sessiond` validates your bundle's `silica-app.toml`, enforces a strict Untyped memory ceiling (`memory_bits` in `20..=30`, i.e., 1 MiB to 1 GiB), and mints dedicated **intermediate revocable CSpace handles** for every declared capability.
 2. **O(1) Live Revocation**: Users can revoke any individual capability from an active application at any time through the desktop **Capability Shield**. Revoked handles fail immediately with `TransportError::Revoked` (native IPC) or `-SILICA_EACCES` (C ABI) without crashing your process.
 3. **Zero Idle Wakeups**: Native GUI apps block inside a single-threaded `Listener::recv_listening(slots::EVENTS, Wait::Forever)` loop that handles both shared-memory `UiEvent` rings and incoming `silica.ui.A11y` requests with strictly `0` idle timer wakeups.
 4. **Protocol Reference from Source**: Generate up-to-date Markdown documentation for every published `.idl` protocol in `idl/protocols/silica/` at any time:
