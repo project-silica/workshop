@@ -13,5 +13,7 @@
 /packages/
 /mlibc/
 /rust/
+/media/
+/servo/
 # Build caches, logs and per-run tool output.
 /target/
