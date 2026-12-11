@@ -43,38 +43,6 @@ priority = "P2"
 owner_decision_needed = false
 summary = "fsd cache memory lent on demand instead of fixed memory=24 (16 MiB) start; profile fs_write4k_sync_p99 with --roofline toward hardware floor"
 
-
-[[item]]
-id = "M6-01"
-milestone = 6
-repo = "system"
-priority = "P1"
-owner_decision_needed = false
-summary = "sessiond's login surface onto silica_sdk::surface::Surface (files, settings and terminal are on it). sessiond is more trusted than the compositor it supervises, so its calls keep a time limit: Surface needs a constructor taking the caller's channel policy for both the compositor and the created surface"
-
-[[item]]
-id = "M6-02"
-milestone = 6
-repo = "system"
-priority = "P2"
-owner_decision_needed = false
-summary = "Input the event ring cannot carry yet, added with its producer: compositor key repeat, text/IME commits, back/forward buttons, high-resolution wheel; then a ring record format version negotiated in attach_events"
-
-[[item]]
-id = "M6-03"
-milestone = 6
-repo = "system"
-priority = "P2"
-owner_decision_needed = false
-summary = "Compositor HiDPI: real Configure.scale_pct per output and an ack_configure that the compositor acts on (today scale_pct is fixed at 100 and the serial is ignored); SDK and Servo then honour the scale"
-
-[[item]]
-id = "M6-04"
-milestone = 6
-repo = "servo"
-priority = "P1"
-owner_decision_needed = false
-summary = "Servo on silica-sdk, remainder (NativeSurface, the std backend, compositor-restart recovery and refused request_resize landed): window controls through request_action, set_glass_regions, accessibility bridge, swgl drawing straight into the lent buffer, a real glow loader, damage tracking, back/forward buttons, web clipboard"
 [[item]]
 id = "M8-01"
 milestone = 8
