@@ -11,5 +11,7 @@
 /graphics/
 /desktop/
 /packages/
+/mlibc/
+/rust/
 # Build caches, logs and per-run tool output.
 /target/
