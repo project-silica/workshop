@@ -11,7 +11,9 @@
 | kernel | `roottest/src/` | The in-OS test program: deliberate faults, thread entries, code it writes and runs |
 | kernel | `kernel-core/tests/support/`, `kernel-core/src/proofs.rs`, `kernel-core/src/exhaustive.rs` | Host memory presented to the kernel as physical memory in tests and proofs |
 | kernel | `kernel-core/tests/loom_models.rs` | State a modelled lock protects, as a loom `UnsafeCell` |
-| system | `rt/src/` | Process entry and panic handler; the IPC buffer (and a reply written in place there); `memcpy`/`memmove` (`arch/x86_64_copy.rs`); `mem` (own/lent memory as `Mmio`, buddy blocks, `SharedMemory` and `OwnedObject` drop, `ReadLentMemory` as a mutable slice of memory lent only read-only); `heap`; `mmio`, `ring`, `log`, `random` |
+| system | `rt/src/` | Process entry and panic handler; the IPC buffer (and a reply written in place there); `memcpy`/`memmove` (`arch/x86_64_copy.rs`); `mem` (own/lent memory as `Mmio`, buddy blocks, `SharedMemory` and `OwnedObject` drop, `ReadLentMemory` as a mutable slice of memory lent only read-only); `heap`; `log`, `random` |
+| system | `shm/src/` | `mmio` (checked volatile access to a mapped range, write-combining copies in `arch/wc_copy.rs`) and `ring` (records and bytes in memory a hostile peer also writes), shared by `silica_rt` and `silica_native` |
+| system | `native/src/` | The `std` bridge: calls into the runtime inside Silica's libc (`__silica_sys_native_*`) with pointers to the caller's buffers; its own and lent memory as `Mmio`, `ReadLentMem` as a mutable slice of memory lent only read-only |
 | system | `proc/src/` | Filling a child's memory through the parent's scratch mapping; the root task's view of the ramdisk |
 | system | `hosted/src/` | The hosted ABI (`sys_*`, `silica_*`): pointers and lengths a program passes, thread stacks and thread-local data laid out in its memory, the thread pointer, its image's TLS segment, futex words |
 | system | `init/src/`, `systest/src/`, `stress/src/`, `devmgr/src/`, `hostedcheck/src/`, `wasicheck/src/` | Program entry symbols; destroying objects the program made; `devmgr`: firmware tables and configuration space |
