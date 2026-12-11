@@ -50,7 +50,7 @@ milestone = 6
 repo = "system"
 priority = "P1"
 owner_decision_needed = false
-summary = "One silica.ui.Surface client: move files, settings, terminal (and sessiond's login surface) onto silica-sdk AppWindow/Surface, deleting their copied surface, resize, a11y and event-loop code (SDK a11y dispatch by node ID, no call limits, and v3 double buffering landed)"
+summary = "sessiond's login surface onto silica_sdk::surface::Surface (files, settings and terminal are on it). sessiond is more trusted than the compositor it supervises, so its calls keep a time limit: Surface needs a constructor taking the caller's channel policy for both the compositor and the created surface"
 
 [[item]]
 id = "M6-02"
