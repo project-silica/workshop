@@ -52,6 +52,14 @@ owner_decision_needed = false
 summary = "Display modes that change while the system runs: silica.display.Device v4 mode-change notice; virtio-gpu reads display info again on VIRTIO_GPU_EVENT_DISPLAY and rebuilds its scanout; the compositor reconfigures outputs and windows (the interactive VM uses std VGA at a fixed EDID mode until then, boot.sh --resolution)"
 
 [[item]]
+id = "M6-06"
+milestone = 6
+repo = "servo"
+priority = "P2"
+owner_decision_needed = false
+summary = "Servo at 1920x1080: pointer moves over static web content damage 2.6 M pixels (servoverify hover check, under 500 K at 1280x800), and a page that outgrows 1 GiB aborts the browser; WebRender's damage and memory pressure (silica_rt::mem::watch_low: let caches go) instead, with the guest verifier run at 1080p on a served test page"
+
+[[item]]
 id = "M7a-05"
 milestone = 7
 repo = "system"
