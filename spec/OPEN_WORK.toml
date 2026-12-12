@@ -60,6 +60,14 @@ owner_decision_needed = false
 summary = "Package store change notice (silica.pkg.Store watch) so the Dock and Command Prism show a bundle installed while a session is open (sessiond reads the store at start and at each login; remote install over silica-remote landed)"
 
 [[item]]
+id = "M3-09"
+milestone = 3
+repo = "system"
+priority = "P2"
+owner_decision_needed = false
+summary = "netd answers inspect (and refuses connect at once) while the machine has no network interface, instead of its callers waiting with it: Settings asks it before opening its window and never appears on a machine without a NIC"
+
+[[item]]
 id = "M8-01"
 milestone = 8
 repo = "kernel"
