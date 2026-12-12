@@ -44,6 +44,22 @@ owner_decision_needed = false
 summary = "fsd cache memory lent on demand instead of fixed memory=24 (16 MiB) start; profile fs_write4k_sync_p99 with --roofline toward hardware floor"
 
 [[item]]
+id = "M6-05"
+milestone = 6
+repo = "system"
+priority = "P2"
+owner_decision_needed = false
+summary = "Display modes that change while the system runs: silica.display.Device v4 mode-change notice; virtio-gpu reads display info again on VIRTIO_GPU_EVENT_DISPLAY and rebuilds its scanout; the compositor reconfigures outputs and windows (the interactive VM uses std VGA at a fixed EDID mode until then, boot.sh --resolution)"
+
+[[item]]
+id = "M7a-05"
+milestone = 7
+repo = "system"
+priority = "P2"
+owner_decision_needed = false
+summary = "Package store change notice (silica.pkg.Store watch) so the Dock and Command Prism show a bundle installed while a session is open (sessiond reads the store at start and at each login; remote install over silica-remote landed)"
+
+[[item]]
 id = "M8-01"
 milestone = 8
 repo = "kernel"
