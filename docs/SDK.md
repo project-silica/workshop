@@ -1,6 +1,6 @@
 # Silica Application SDK Guide
 
-Every Silica application—native Rust GUI, WASI 0.2 component, or capability-scoped C program—receives only the exact kernel capabilities explicitly granted by its parent (`sessiond` for desktop apps). There is no global filesystem root, no ambient network access, and no privilege escalation path.
+Every Silica application—native Rust GUI, WASI 0.2 component, C program, or ported foreign toolkit—receives only the exact kernel capabilities explicitly granted by its parent (`sessiond` for desktop apps). There is no global filesystem root, no ambient network access, and no privilege escalation path.
 
 For WASI 0.2 components and the non-POSIX C ABI (`silica.h`), see [RUNTIMES.md](./RUNTIMES.md).
 
@@ -28,17 +28,25 @@ For WASI 0.2 components and the non-POSIX C ABI (`silica.h`), see [RUNTIMES.md](
 `sdk.sh new` creates:
 - `Cargo.toml` — `no_std`, `no_main` binary crate depending on `silica-sdk` (`system/sdk`), built with `panic = "abort"`, `lto = "thin"`, `opt-level = "z"`.
 - `silica-app.toml` — declarative capability manifest validated by `sessiond` and `sdk.sh pack`.
-- `src/main.rs` — interactive GUI app implementing `silica_sdk::App` with accessibility support.
+- `src/main.rs` — interactive GUI app with accessibility support.
 
 `sdk.sh build` cross-compiles offline against `kernel/targets/x86_64-silica-user.json` using `-Zbuild-std=core,alloc,compiler_builtins` and the workshop's vendored sources (respecting `CARGO_TARGET_DIR`).
 
 ---
 
-## 2. Building Native GUI Applications (`silica-sdk`)
+## 2. Building Native GUI Applications (`silica-sdk` & `kit`)
 
-`silica-sdk` (`system/sdk`) is `#![no_std]` and `#![forbid(unsafe_code)]`. It re-exports `silica_ui` (`ui`), `silica_protocols` (`protocols`), `silica_rt` (`rt`), `silica_pkg` (`pkg`), and `silica_idl_rt` (`idl`), and handles compositor setup, framebuffer management, event rings, resizing, theme sync, and accessibility automatically.
+`silica-sdk` (`system/sdk`) is `#![no_std]` and `#![forbid(unsafe_code)]`. It re-exports `kit` (`silica_ui::kit`), `keys` (`silica_ui::keys`), `ui` (`silica_ui`), `protocols` (`silica_protocols`), `rt` (`silica_rt`), `pkg` (`silica_pkg`), and `idl` (`silica_idl_rt`).
 
-### Minimal Complete Application
+New native apps should implement [`KitApp`] using the declarative retained-mode Silica Glass toolkit (`silica_sdk::kit`), which automatically provides:
+- Two-pass flex/stack/overlay/scroll layout, UAX #14 text wrapping, and RTL mirroring.
+- Live Light/Dark theme, system `AccentColor`, and HiDPI (`scale_pct`) scaling from the compositor state slot.
+- Automatic `Surface::set_regions` (drag strip, client controls, and live optical glass `MaterialRegion`s).
+- Per-node visual fingerprint diffing with buffer-age-2 coherent partial damage `Surface::present`.
+- Automatic push-model `silica.ui.A11y` tree generation and `UiEvent::A11yPerform` dispatch.
+- Tab/Shift+Tab focus management, keyboard activation, focus-gated clipboard Cut/Copy/Paste, cursor shapes, and strictly zero idle wakeups.
+
+### Minimal Complete Application (`KitApp`)
 
 ```rust file=system/sdk/examples/src/counter.rs
 #![no_std]
@@ -48,121 +56,122 @@ For WASI 0.2 components and the non-POSIX C ABI (`silica.h`), see [RUNTIMES.md](
 extern crate alloc;
 
 use alloc::format;
-use silica_sdk::ui::a11y::{A11yNode, ACTION_ACTIVATE, ACTION_FOCUS, Role};
-use silica_sdk::ui::draw::{fill_rounded_rect, stroke_rounded_rect};
-use silica_sdk::ui::font::{FontFamily, Weight, draw_text};
-use silica_sdk::{A11yAction, A11yTree, App, EventCtx, Rect, RenderCtx, UiEvent, run_app};
+use alloc::string::String;
+use alloc::vec;
+use silica_sdk::kit::{
+    Align, ButtonVariant, Edges, Node, TextColor, TextOverflow, WindowControl, button, button_with_icon, card, column, label_styled,
+    progress_bar, row, title_bar, toggle,
+};
+use silica_sdk::ui::icons::SvgIcon;
+use silica_sdk::ui::tokens::{Metrics, TypeRamp};
+use silica_sdk::{KitApp, UpdateCtx, ViewCtx, run_kit_app};
 
 silica_sdk::entry!(main);
 
-struct CounterApp {
-    count: u32,
-    btn: Rect,
-    btn_id: u32,
+#[derive(Clone)]
+enum Msg {
+    Increment,
+    Reset,
+    ToggleGoal(bool),
+    WindowControl(WindowControl),
 }
 
-impl App for CounterApp {
-    fn render(&mut self, ctx: &mut RenderCtx<'_>) {
-        let body = ctx.content_rect();
-        let th = ctx.theme;
+struct CounterApp {
+    count: u32,
+    track_goal: bool,
+}
 
-        let msg = format!("Count: {}", self.count);
-        draw_text(&mut ctx.canvas, ctx.atlas, body.x + 20, body.y + 20, FontFamily::Sans, 16, Weight::SemiBold, th.text_primary, &msg);
+impl KitApp for CounterApp {
+    type Msg = Msg;
 
-        self.btn = Rect::new(body.x + 20, body.y + 56, 120, 32);
-        fill_rounded_rect(&mut ctx.canvas, self.btn, 8.0, th.accent_tint);
-        stroke_rounded_rect(&mut ctx.canvas, self.btn, 8.0, 1.0, th.accent_primary);
-        draw_text(
-            &mut ctx.canvas,
-            ctx.atlas,
-            self.btn.x + 16,
-            self.btn.y + 9,
-            FontFamily::Sans,
-            13,
-            Weight::Medium,
-            th.accent_primary,
-            "Increment",
-        );
+    fn view(&self, _ctx: &ViewCtx<'_>) -> Node<Msg> {
+        let progress = self.count.min(10) * 100;
+        let summary = if self.track_goal {
+            format!("{} of 10 steps completed", self.count.min(10))
+        } else {
+            format!("Current count: {}", self.count)
+        };
+
+        let mut card_items = vec![
+            label_styled("count", format!("{}", self.count), TypeRamp::LARGE, TextColor::Primary, TextOverflow::Clip),
+            label_styled("summary", summary, TypeRamp::BODY, TextColor::Secondary, TextOverflow::Wrap),
+            row(
+                "actions",
+                vec![
+                    button_with_icon("inc", SvgIcon::Plus, "Increment", ButtonVariant::Primary, Some(Msg::Increment)),
+                    button("reset", "Reset", ButtonVariant::Secondary, (self.count > 0).then_some(Msg::Reset)),
+                ],
+            )
+            .gap(Metrics::SPACE_2)
+            .align(Align::Center),
+            toggle("goal", "Track progress to 10", self.track_goal, Some(Msg::ToggleGoal)),
+        ];
+        if self.track_goal {
+            card_items.push(progress_bar("pb", "Goal progress", progress));
+        }
+
+        column(
+            "root",
+            vec![
+                title_bar("tb", "Counter", Some(Msg::WindowControl)),
+                column("body", vec![card("main_card", Some(String::from("Counter")), card_items)])
+                    .fill()
+                    .padding(Edges::all(Metrics::SPACE_4)),
+            ],
+        )
+        .fill()
     }
 
-    fn on_event(&mut self, ev: UiEvent, _ctx: &mut EventCtx<'_>) -> bool {
-        match ev {
-            UiEvent::PointerButton { button: 1, pressed: true, x, y, .. } if self.btn.contains(x, y) => {
-                self.count = self.count.saturating_add(1);
-                true
-            }
-            _ => false,
+    fn update(&mut self, msg: Msg, ctx: &mut UpdateCtx<'_>) {
+        match msg {
+            Msg::Increment => self.count = self.count.saturating_add(1),
+            Msg::Reset => self.count = 0,
+            Msg::ToggleGoal(v) => self.track_goal = v,
+            Msg::WindowControl(ctrl) => ctx.handle_window_control(ctrl),
         }
-    }
-
-    fn build_a11y(&mut self, tree: &mut A11yTree, window_id: u32) {
-        if !self.btn.is_empty() {
-            self.btn_id = tree.push(
-                A11yNode::new(window_id, Role::Button, "Increment", format!("{}", self.count), self.btn)
-                    .with_actions(ACTION_ACTIVATE | ACTION_FOCUS),
-            );
-        }
-    }
-
-    fn on_a11y_action(&mut self, node: u32, action: A11yAction, _ctx: &mut EventCtx<'_>) -> bool {
-        if action == A11yAction::Activate && node == self.btn_id {
-            self.count = self.count.saturating_add(1);
-            return true;
-        }
-        false
     }
 }
 
 fn main(_info: &'static silica_sdk::rt::ProcessInfo) -> i64 {
-    run_app("Counter", 480, 320, CounterApp { count: 0, btn: Rect::EMPTY, btn_id: 0 })
+    run_kit_app("Counter", 460, 320, CounterApp { count: 0, track_goal: true })
 }
 ```
 
-### The `App` Trait
+### The `KitApp` Trait & Contexts
 
 ```rust fragment
-pub trait App {
-    /// Render the current frame into `ctx.canvas`.
-    fn render(&mut self, ctx: &mut RenderCtx<'_>);
+pub trait KitApp {
+    type Msg: Clone;
 
-    /// Handle one input or window lifecycle `UiEvent`.
-    /// Return `true` to trigger an immediate repaint and damage commit.
-    fn on_event(&mut self, ev: UiEvent, ctx: &mut EventCtx<'_>) -> bool { false }
+    /// Build the declarative widget tree for the current state.
+    fn view(&self, ctx: &ViewCtx<'_>) -> Node<Self::Msg>;
 
-    /// Handle an accessibility action (`silica.ui.A11y::perform`) for `node`.
-    /// Return `true` if handled (triggering a repaint).
-    fn on_a11y_action(&mut self, node: u32, action: A11yAction, ctx: &mut EventCtx<'_>) -> bool { false }
+    /// Apply one message produced by user or accessibility interaction.
+    fn update(&mut self, msg: Self::Msg, ctx: &mut UpdateCtx<'_>);
 
-    /// Append semantic nodes to `tree`, attaching top-level controls to `window_id`.
-    /// Called immediately after `render`.
-    fn build_a11y(&mut self, tree: &mut A11yTree, window_id: u32) {}
+    /// Handle application-defined notification bits on `slots::EVENTS` (`bits >= 1 << 32`).
+    fn on_signal(&mut self, bits: u64, ctx: &mut UpdateCtx<'_>) {}
+
+    /// Observe raw `UiEvent`s not consumed by `KitRuntime` (e.g. app-global shortcuts).
+    fn on_event(&mut self, ev: UiEvent, ctx: &mut UpdateCtx<'_>) -> bool { false }
 }
 ```
 
-### Window Chrome, Themes & `EventCtx`
+- `ViewCtx` provides `theme` (already resolved with active Light/Dark + `AccentColor`), `theme_kind`, `accent`, logical `width` / `height`, `scale_pct`, `focused`, `tile`, and `rtl`.
+- `UpdateCtx` provides `grants()`, `width()`, `height()`, `scale_pct()`, `theme_kind()`, `accent()`, `focused()`, `tile()`, `handle_window_control(WindowControl)`, `request_tile(Tile)`, `request_close()`, `set_title(&str)`, `set_rtl(bool)`, `clipboard_set(&str)`, and `clipboard_get()`.
+- Use `run_kit_app(title, w, h, app)` or `run_kit_app_with_config(WindowConfig::new(...), info, app)` to launch the zero-idle-wakeup loop.
 
-With default `WindowConfig::auto_chrome = true`, `AppWindow` clears transparent rounded corners, fills `ctx.theme.surface_primary`, draws the translucent header strip (`set_glass_regions`) with window controls, populates root `A11y` nodes, strokes the focus/hairline border, and presents with the configure serial. Use `ctx.content_rect()` for the client area.
+### Kit Widget & Layout Catalog (`silica_sdk::kit`)
 
-For custom badges or tabbed headers, configure `WindowConfig` and call `run_app_with_config`:
+Every node carries a deterministic `NodeId` (pass any `&str` key, or derive list keys with `NodeId::from_str("row").child(i)`):
 
-```rust fragment
-let cfg = WindowConfig::new("Notes", 640, 480)
-    .with_badge("Synced", true);
-run_app_with_config(cfg, info, app)
-```
+- **Layout:** `column`, `row`, `stack` (overlay), `scroll`, `spacer`, `divider`, `card`, `grouped_section`. Fluent modifiers: `.width(Length::{Fit, Fixed(px), Fill(w)})`, `.height(...)`, `.fill()`, `.fill_width()`, `.size(w, h)`, `.min_size(w, h)`, `.max_width(w)`, `.padding(Edges)`, `.gap(px)`, `.align(Align)`, `.justify(Justify)`, `.background(Color)`, `.border(Color)`, `.radius(px)`, `.elevation(Elevation)`, `.material(MaterialKind)`, `.a11y_name(...)`.
+- **Chrome & Navigation:** `title_bar` (unified glass toolbar with automatic `drag`, `controls`, and `MaterialKind::Toolbar` regions), `sidebar` (`MaterialKind::WindowSidebar` rail with badges), `tabs`, `segmented`, `menu` (`MenuItem` with icon, shortcut, destructive flag, separator), `alert_dialog` / `Widget::Sheet` (modal dialog with Escape dismissal and scrim hit-trapping).
+- **Controls:** `button`, `button_with_icon` (`Primary`, `Secondary`, `Plain`, `Destructive`, disabled when `on_press == None`), `icon_button`, `toggle`, `checkbox`, `radio`, `slider`, `stepper`, `text_field`, `search_field`, `secure_field`.
+- **Data & Feedback:** `label`, `label_styled` (`TypeRamp::*`, `TextColor::*`, `TextOverflow::{Wrap, Ellipsis, Clip}`), `table` / `list` (virtualized: only lays out, paints, and publishes visible rows), `progress_bar`, `spinner`, `tooltip`, `empty_state`.
+- **Design Tokens (`silica_sdk::ui::tokens`):** Always style with `Theme` semantic tokens (`text_primary`, `text_secondary`, `text_muted`, `surface_primary`, `surface_elevated`, `accent_primary`, `accent_tint`, `divider_hairline`, `status_ok`, `status_warn`, `status_danger`), `TypeRamp`, `Metrics`, `Radii`, `Elevation`, and `MaterialKind` rather than hard-coded RGB values.
 
-For full control (such as horizontal tabs), disable `auto_chrome` and call `ctx.clear_window_surface()`, `ctx.draw_header_with_tabs(...)`, and `ctx.draw_window_border()` inside `render`. `ctx.header_hits().tabs` exposes recorded tab hit rects.
-
-Always draw with `ctx.theme` semantic tokens (`text_primary`, `text_secondary`, `text_muted`, `surface_primary`, `surface_elevated`, `accent_primary`, `accent_tint`, `divider_hairline`, `status_ok`, `status_warn`, `status_danger`) rather than hard-coded RGB values. `AppWindow` synchronizes theme, focus, tile, size, and scale from `UiEvent::Configure`.
-
-`UiEvent` variants delivered to `on_event`:
-- `Key { usage, pressed, repeat, mods, ch }` — USB HID Page 7 usage, modifier mask (`MOD_SHIFT`, `MOD_CTRL`, `MOD_ALT`, `MOD_SUPER`), Unicode scalar `ch`.
-- `PointerMove { x, y, mods }`, `PointerButton { button, pressed, x, y, mods }` (`button == 1` primary), `PointerWheel { dx, dy, dx_120, dy_120, mods }`, `PointerLeave`.
-- `Text { .. }` (`ev.text_str()`).
-- `Configure { width, height, flags, serial, scale_pct }` — full window state (`CONFIGURE_FOCUSED`, `CONFIGURE_DARK`). `AppWindow` applies it before `on_event`, redraws, and presents with `serial`.
-- `Close`.
-
-`EventCtx` exposes `width()`, `height()`, `theme_kind()`, `theme()`, `focused()`, `tile()`, `grants()`, `header_hits()`, `set_badge()` / `clear_badge()`, `request_redraw()`, `request_tile(Tile)`, and `request_close()`.
+For custom pixel-level rendering (e.g. terminal grid or canvas viewport), `App` / `AppWindow` / `run_app` remain available alongside `KitApp`.
 
 ### Wrapping Returned Capability Handles
 
@@ -185,14 +194,31 @@ if let Some(mut dir) = ctx.grants().dir_client_by_name("notes") {
 
 ### Zero Idle Wakeups & Compositor Restart Recovery
 
-`AppWindow::run` blocks on `Listener::recv_listening(slots::EVENTS, Wait::Forever)` with zero periodic timers:
+`KitWindow::run` and `AppWindow::run` block on `sys::recv(slots::EVENTS, Wait::Forever)` with zero periodic timers:
 - Surface input wakes `slots::EVENTS` bit 16 when the compositor writes to the shared event ring.
-- If `compositor` restarts, `sessiond` signals `slots::EVENTS` bit 0; `AppWindow` drops the stale surface, trims freed memory, recreates the surface, and repaints preserved state.
-- Resizing uses release-before-grow (freeing scratch buffers and trimming the heap before allocating a larger `SharedMemory` frame) to stay within bounded `Untyped` memory budgets.
+- If `compositor` restarts, `sessiond` signals `slots::EVENTS` bit 0; the SDK drops the stale surface, trims freed memory, recreates the surface, and repaints preserved state.
+- Resizing uses release-before-grow (freeing the non-displayed buffer and trimming the heap before allocating a larger `SharedMemory` frame) to stay within bounded `Untyped` memory budgets.
 
 ---
 
-## 3. Capabilities, Manifests & Live Revocation
+## 3. Porting Foreign Toolkits & Runtimes (`Surface` v7)
+
+Applications that bring their own rendering engine, event loop, or Rust `std` / C runtime (such as a browser engine, game, or foreign UI toolkit) talk directly to `silica_sdk::Surface` (for `silica_rt` programs) or `silica_sdk::NativeSurface` (feature `native`, for Rust `std` programs on Silica's non-POSIX libc).
+
+### Worked Example: Servo (`servo/ports/servoshell/silica/`)
+
+Servo runs as a Rust `std` application over `silica-native` + `silica_sdk::NativeSurface` without any POSIX shims or background polling threads:
+
+1. **Surface Creation & Double Buffering:** Construct `NativeSurface::on(compositor_cap, SurfaceSpec { title, role: SurfaceRole::Normal, min_width, min_height, glass_height }, w, h)` and call `connect()`. `Surface` lends one 4 KiB event-ring page (`EVENT_RING_VERSION = 4`) and two client-owned BGRA8888 `SharedMemory` pixel buffers (`attach` + `attach_back`). The client always draws into the non-displayed buffer via `frame()` / `scaled_canvas()`.
+2. **Level-Triggered Seqlock State + Edge Events:** Call `poll_events(&mut events)` on wakeup (`SIG_SURFACE_EVENTS`). `Surface` drains edge events (`Key`, `Text`, `PointerMove`, `PointerButton`, `PointerWheel`, `PointerLeave`, `A11yPerform`, `Close`) AND reads the lock-free seqlock `SurfaceState` slot at byte offset `3840` of the same 4 KiB page. Even if pointer motion overflows the ring while a heavy frame renders, the latest `width`, `height`, `scale_pct`, `focused`, `dark`, `accent`, `tile`, `closed`, and `serial` are never lost.
+3. **Compositor-Owned Glass & Window Geometry:** The compositor owns outer 16 px rounded corners, layered shadows, and live linear-light backdrop blur. The client draws a crisp rectangular surface, leaves pixels transparent (`alpha == 0`) behind glass bars, and declares drag zones, client-owned controls, and optical material regions in a single call to `surface.set_regions(&drag, &controls, &material)`.
+4. **Vsync Pacing & Partial Damage:** Pass damaged `WireRect`s to `present(&damage)` or `present_paced(&damage, SIG_FRAME_DONE)`. The compositor notifies `SIG_FRAME_DONE` once the frame is composited (including for occluded or minimized surfaces so paced loops never stall).
+5. **Push-Model Accessibility (Zero Blocking Pulls):** Build an `A11yTree` in-process and push it via `surface.push_a11y_tree(&tree)` (`Surface::set_a11y_tree @16`, backed by a single reusable read-only lent frame). Handle semantic actions directly when `UiEvent::A11yPerform { node_id, action }` arrives in the normal event stream—no extra endpoint, thread, or blocking IPC server is required.
+6. **Compositor Restart & Revocation:** When `surface.lost()` reports `Some(Lost::PeerGone)`, wait for `SIG_COMPOSITOR_RESTART` on `slots::EVENTS` and call `surface.connect()` to restore the window with preserved application state. `Some(Lost::Revoked)` means the user revoked the app's `ui` grant; exit cleanly.
+
+---
+
+## 4. Capabilities, Manifests & Live Revocation
 
 Every application bundle includes a UTF-8 `silica-app.toml` at the bundle root (max 4096 bytes):
 
@@ -242,7 +268,7 @@ Unknown or privileged capabilities (e.g. `machine`, `root`, `system:power`, `ui:
 
 ---
 
-## 4. Packaging, Signing & `pkgstore`
+## 5. Packaging, Signing & `pkgstore`
 
 Applications ship as immutable, content-addressed bundles in `silica.pkg.Store` (`pkgstore`):
 
