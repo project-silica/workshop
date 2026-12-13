@@ -4,7 +4,7 @@
 
 ## Minimal Complete Application
 
-```rust
+```rust file=system/sdk/examples/src/counter.rs
 #![no_std]
 #![no_main]
 #![forbid(unsafe_code)]
@@ -22,6 +22,7 @@ silica_sdk::entry!(main);
 struct CounterApp {
     count: u32,
     btn: Rect,
+    btn_id: u32,
 }
 
 impl App for CounterApp {
@@ -30,17 +31,7 @@ impl App for CounterApp {
         let th = ctx.theme;
 
         let msg = format!("Count: {}", self.count);
-        draw_text(
-            &mut ctx.canvas,
-            ctx.atlas,
-            body.x + 20,
-            body.y + 20,
-            FontFamily::Sans,
-            16,
-            Weight::SemiBold,
-            th.text_primary,
-            &msg,
-        );
+        draw_text(&mut ctx.canvas, ctx.atlas, body.x + 20, body.y + 20, FontFamily::Sans, 16, Weight::SemiBold, th.text_primary, &msg);
 
         self.btn = Rect::new(body.x + 20, body.y + 56, 120, 32);
         fill_rounded_rect(&mut ctx.canvas, self.btn, 8.0, th.accent_tint);
@@ -60,9 +51,7 @@ impl App for CounterApp {
 
     fn on_event(&mut self, ev: UiEvent, _ctx: &mut EventCtx<'_>) -> bool {
         match ev {
-            UiEvent::PointerButton { button: 1, pressed: true, x, y, .. }
-                if self.btn.contains(x, y) =>
-            {
+            UiEvent::PointerButton { button: 1, pressed: true, x, y, .. } if self.btn.contains(x, y) => {
                 self.count = self.count.saturating_add(1);
                 true
             }
@@ -95,7 +84,7 @@ fn main(_info: &'static silica_sdk::rt::ProcessInfo) -> i64 {
 
 ## The `App` Trait
 
-```rust
+```rust fragment
 pub trait App {
     /// Render the current frame into `ctx.canvas`.
     fn render(&mut self, ctx: &mut RenderCtx<'_>);
@@ -133,7 +122,7 @@ Use `ctx.content_rect()` to obtain the client bounding box below the header stri
 
 To add a status badge to the automatic header, configure `WindowConfig` and launch with `run_app_with_config`:
 
-```rust
+```rust fragment
 let cfg = WindowConfig::new("Notes", 640, 480)
     .with_badge("Synced", true);
 run_app_with_config(cfg, info, app)
@@ -141,7 +130,7 @@ run_app_with_config(cfg, info, app)
 
 For full control (such as horizontal tabs in a 68 px header), disable `auto_chrome` and call `ctx.clear_window_surface()`, `ctx.draw_header_with_tabs(...)`, and `ctx.draw_window_border()` inside `render`:
 
-```rust
+```rust fragment
 let cfg = WindowConfig::new("Notes", 640, 480)
     .with_header_height(silica_sdk::TABBED_HEADER_HEIGHT)
     .with_auto_chrome(false);
@@ -155,16 +144,18 @@ Silica supports two WCAG-AA verified themes:
 - `ThemeKind::DaylightQuartz` (light)
 - `ThemeKind::DarkPrism` (dark)
 
-`AppWindow` synchronizes the active theme automatically on startup (`ProcessInfo::args[0]` and initial `Configure`) and whenever the user toggles the desktop theme (`UiEvent::Theme` / `UiEvent::Configure`). Always draw using `ctx.theme` semantic tokens (`text_primary`, `text_secondary`, `text_muted`, `surface_primary`, `surface_elevated`, `accent_primary`, `accent_tint`, `divider_hairline`, `status_ok`, `status_warn`, `status_danger`) rather than hard-coded RGB values.
+`AppWindow` synchronizes the active theme automatically on startup (`ProcessInfo::args[0]` and initial `Configure`) and whenever the user changes the desktop theme (a new `UiEvent::Configure`). Always draw using `ctx.theme` semantic tokens (`text_primary`, `text_secondary`, `text_muted`, `surface_primary`, `surface_elevated`, `accent_primary`, `accent_tint`, `divider_hairline`, `status_ok`, `status_warn`, `status_danger`) rather than hard-coded RGB values.
 
 ## `EventCtx` & Input Handling
 
 `App::on_event` receives decoded `silica_sdk::UiEvent` values:
-- `UiEvent::Key { usage: u16, pressed: bool, mods: u8, ch: u32 }` — USB HID Page 7 `usage`, modifier bitmask (`MOD_SHIFT`, `MOD_CTRL`, `MOD_ALT`, `MOD_SUPER` in `silica_sdk::protocols::ui::events`), and Unicode scalar `ch` (when non-zero).
+- `UiEvent::Key { usage: u16, pressed: bool, repeat: bool, mods: u8, ch: u32 }` — USB HID Page 7 `usage`, compositor key `repeat`, modifier bitmask (`MOD_SHIFT`, `MOD_CTRL`, `MOD_ALT`, `MOD_SUPER` in `silica_sdk::protocols::ui::events`), and Unicode scalar `ch` (when non-zero).
 - `UiEvent::PointerMove { x: i32, y: i32, mods: u8 }` — surface-local pointer coordinates.
-- `UiEvent::PointerButton { button: u8, pressed: bool, x: i32, y: i32, mods: u8 }` — `button == 1` is primary click.
-- `UiEvent::PointerWheel { dx: i32, dy: i32, mods: u8 }` — scroll wheel deltas.
-- `UiEvent::Focus { focused: bool }`, `UiEvent::Theme { dark: bool }`, `UiEvent::Configure { width: u32, height: u32, flags: u32 }`, `UiEvent::Close`.
+- `UiEvent::PointerButton { button: u16, pressed: bool, x: i32, y: i32, mods: u8 }` — `button == 1` is primary click.
+- `UiEvent::PointerWheel { dx: i32, dy: i32, dx_120: i16, dy_120: i16, mods: u8 }` — scroll deltas in steps and in `1/120` detents (`UiEvent::wheel_120`).
+- `UiEvent::Text { .. }` — composed text (`ev.text_str()`).
+- `UiEvent::Configure { width: u32, height: u32, flags: u32, serial: u32, scale_pct: u16 }` — the window's whole state: size, focus (`CONFIGURE_FOCUSED`), theme (`CONFIGURE_DARK`), tile and scale. `AppWindow` applies it before your `on_event` sees it and always redraws and presents afterwards, naming `serial`, so the desktop knows your window shows its current state.
+- `UiEvent::PointerLeave`, `UiEvent::Close`.
 
 `EventCtx` (passed to both `on_event` and `on_a11y_action`) provides:
 - `ctx.width()`, `ctx.height()`, `ctx.theme_kind()`, `ctx.theme()`, `ctx.focused()`, `ctx.tile()`
@@ -179,14 +170,14 @@ Silica supports two WCAG-AA verified themes:
 
 - `silica_sdk::ui::gamma`: `Canvas` (`fill_rect`, `with_clip`), `Color` (`rgb`, `rgba`, `with_alpha`), `Rect` (`new`, `contains`, `inset`, `is_empty`).
 - `silica_sdk::ui::draw`: `fill_rounded_rect`, `stroke_rounded_rect`, `fill_circle`, `draw_line`.
-- `silica_sdk::ui::font`: `GlyphAtlas`, `FontFamily::{Sans, Mono}`, `Weight::{Regular, Medium, SemiBold, Bold}`, `draw_text`, `measure_text`.
+- `silica_sdk::ui::font`: `GlyphAtlas`, `FontFamily::{Sans, Mono}`, `Weight::{Light, Regular, Medium, SemiBold}`, `draw_text`, `measure_text`.
 - `silica_sdk::ui::a11y`: `A11yTree`, `A11yNode`, `Role::{Window, Button, TextInput, Label, Badge, List, ListItem}`, `ACTION_ACTIVATE`, `ACTION_FOCUS`, `ACTION_DISMISS`, `ACTION_SCROLL_UP`, `ACTION_SCROLL_DOWN`, `STATE_FOCUSED`, `STATE_DISABLED`. Note: button activation uses `A11yAction::Activate`.
 
 ## Wrapping Returned Capability Handles into Typed IDL Clients
 
 When an IDL call returns a new capability `Handle` (for example `Directory::open_file` or `Directory::create_file` returning `reply.file: Handle`), wrap it in an owned `Channel` before constructing the typed client:
 
-```rust
+```rust fragment
 use silica_sdk::protocols::fs::{directory, file};
 use silica_sdk::rt::ipc::{Channel, Handle};
 

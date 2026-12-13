@@ -82,3 +82,78 @@ repo = "kernel"
 priority = "P3"
 owner_decision_needed = false
 summary = "Real-hardware confinement: multi-segment VT-d, AMD-Vi (IVRS), Arm SMMUv3, CET/PAC/BTI, aarch64 sbsa-gwdt watchdog, riscv64 HAL (ACPI DMAR Type 1 RMRR parser + reservation and boot.sh --bare-metal-image landed)"
+
+# Desktop production plan ("Silica Glass"): one item per phase, closed by the
+# phase's landing commit. Baseline: spec/MILESTONES.md "Desktop UX Baseline".
+
+[[item]]
+id = "M6-07"
+milestone = 6
+repo = "system"
+priority = "P1"
+owner_decision_needed = false
+summary = "desktop-identity: app identity from the compositor endpoint badge sessiond grants (Compositor.app_grant; create_surface app_id retired); per-user home with Documents/Downloads/Pictures/Trash and an honest 'Your files' grant separate from 'External drives'; built-in apps become signed pkgstore bundles (AppId enum and grant templates deleted); passphrase guesses bound by TPM dictionary-attack lockout or a memory-hard KDF the guesser pays for"
+
+[[item]]
+id = "M6-08"
+milestone = 6
+repo = "system"
+priority = "P1"
+owner_decision_needed = false
+summary = "desktop-foundation: real Noto weights (faux weight code deleted), rustybuzz shaping with a shaped-run cache, full design tokens (spacing, type ramp, radii, elevation, motion, material, accent; Light/Dark names), true sRGB transfer and linear-light blur, font fallback by script, UAX #9/#14 from host-generated tables, message catalogs with RTL mirroring, Canvas scale, SVG-sourced icons rasterized by a host tool"
+
+[[item]]
+id = "M6-09"
+milestone = 6
+repo = "system"
+priority = "P1"
+owner_decision_needed = false
+summary = "desktop-compositor: seeded DST harness first; one Window record with an explicit lifecycle; single layout authority with coalesced configures; Surface v5 level-state slot (no lossy critical events); pushed a11y trees (compositor never calls clients); set_regions (drag/controls/material) replaces re-derived chrome geometry; compositor-drawn 16 px corners and shadows for every window; one material service; panel and popup roles; Grab enum; frame_done per commit; placement and restore; shell UI moved out; compositor_sequence fuzz"
+
+[[item]]
+id = "M6-10"
+milestone = 6
+repo = "system"
+priority = "P1"
+owner_decision_needed = false
+summary = "desktop-kit: retained silica_ui::kit (stack layout, shaped measurement, focus, a11y node per widget, full widget set); SDK App as view/update over AppWindow; shared keys module; per-app copies of header hit-testing, tiling, cursor and keymaps deleted; docs/sdk rewritten on the kit with PORTING_TOOLKITS.md"
+
+[[item]]
+id = "M6-11"
+milestone = 6
+repo = "system"
+priority = "P1"
+owner_decision_needed = false
+summary = "desktop-shell: shell process (glass Dock with status cluster and Control Center, Command Prism, notifications, app switcher, login/lock); Dock, Prism and Settings pages data-driven from manifests and typed preferences; IME and keyboard layouts; Session Manager v2 (preferences watch, power, apps, open, launch with args, force_quit); silica.app.Activation; silica.session.Picker; silica.ui.Notifications; typed clipboard and drag-and-drop; AppManifest v2; host-compiled tzdata; netd set_config. Absorbs M7a-05 and M3-09"
+
+[[item]]
+id = "M6-12"
+milestone = 6
+repo = "system"
+priority = "P1"
+owner_decision_needed = false
+summary = "desktop-apps: first-run setup and login; Settings with sidebar and every Desktop UX Baseline page writing through protocols (Displays completes M6-05); Files with sidebar, Trash and Open With; Terminal hosting system/shell with home commands; new Text app"
+
+[[item]]
+id = "M7b-01"
+milestone = 7
+repo = "servo"
+priority = "P1"
+owner_decision_needed = false
+summary = "desktop-browser: Servo chrome drawn with silica_ui::kit (egui chrome retired), badge identity, dialogs as sheets, popups as popup surfaces, Picker downloads/uploads, bookmarks, history, find, zoom. Absorbs M6-06"
+
+[[item]]
+id = "M6-13"
+milestone = 6
+repo = "os"
+priority = "P1"
+owner_decision_needed = false
+summary = "desktop-release: wallpapers, copy pass against docs/design/HIG.md, keyboard and a11y pass on every screen, performance ratchet for glass frames and shaping, hardcoding gate inventory at zero"
+
+[[item]]
+id = "M6-14"
+milestone = 6
+repo = "system"
+priority = "P2"
+owner_decision_needed = true
+summary = "desktop-voice: screen reader over the pushed a11y trees; needs a speech-synthesis engine ported in a new project-silica repository (owner approval of engine and repository)"
