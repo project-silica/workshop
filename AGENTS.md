@@ -13,11 +13,11 @@ You own its design and code: **decide, build, measure, land on `main`, and repor
 
 ## Autonomy Contract
 
-**Act autonomously** on implementation, bug fixes, tests, and measured optimizations inside existing repositories and contracts, picking defaults from `spec/DESIGN_SPACE.md` when a choice is open.
+**Act autonomously** on implementation, bug fixes, tests, and measured optimizations inside existing repositories and contracts, picking defaults from `spec/SPEC.md` §5 when a choice is open.
 
 **Align with the human before:**
 1. Creating a new repository, forking/patching an upstream project, or adding a new compiler/libc target.
-2. Raising a size/bloat ceiling or adding an external runtime crate outside `spec/INVARIANTS.md`.
+2. Raising a size/bloat ceiling or adding an external runtime crate outside `spec/SPEC.md` §2/§4.
 3. Changing or retiring a published IDL interface after M9 / `stable`.
 4. Changing a security invariant, fuzz coverage floor, benchmark gate, or the user-facing scope of a milestone deliverable.
 
@@ -33,16 +33,13 @@ When solving a robustness or scaling problem, apply these moves before reaching 
 
 Commits adding a syscall, protocol method, or trust boundary state: which guarantee it carries, which move it is, and what existing mechanism was tried first. Routine fixes, refactors, and pins need only a clear summary and `Ran: <commands>`.
 
-## Documentation Map (Progressive Disclosure)
+## Documentation Map
 
-Load only the doc matching your task:
-- [spec/INVARIANTS.md](spec/INVARIANTS.md) — **Non-negotiable law:** the 12 invariants, hard ceilings, deleted legacy, ABI contract, repo DAG, crate allowlist.
-- [spec/DESIGN_SPACE.md](spec/DESIGN_SPACE.md) — **Open design spaces:** default architectural choices and measurement criteria where agents iterate freely.
+- [spec/SPEC.md](spec/SPEC.md) — **Single authoritative OS spec:** 12 invariants, hard ceilings, deleted legacy, ABI & crate allowlist, architecture defaults, verification/CI gates, and M0–M9 milestones.
 - [spec/IDL.md](spec/IDL.md) — Self-contained IDL grammar, wire format, evolution rules, transport contract, and Rust codegen.
-- [spec/VERIFICATION.md](spec/VERIFICATION.md) — Testing tiers, oracles, benchmark/size gates, fuzz floors, CI, and release policy.
-- [spec/MILESTONES.md](spec/MILESTONES.md) — M0–M9 exit gates and device arrival schedule.
-- [spec/OPEN_WORK.toml](spec/OPEN_WORK.toml) — Machine-readable active work items (replace prose bug diaries).
 - [spec/UNSAFE_MODULES.md](spec/UNSAFE_MODULES.md) — Machine-parsed `unsafe` allowlist (`tools/test.sh`).
+- [spec/OPEN_WORK.toml](spec/OPEN_WORK.toml) — Machine-readable active work items.
+- [docs/SDK.md](docs/SDK.md) & [docs/RUNTIMES.md](docs/RUNTIMES.md) — Developer SDK, WASI 0.2, and C ABI guides.
 - Repo-local maps: `kernel/README.md`, `idl/README.md`, `system/README.md`, `os/README.md`.
 
 ## Verification & Landing
@@ -63,4 +60,4 @@ Load only the doc matching your task:
 - `./bootstrap.sh`, `./tools/init.sh`, `./tools/test.sh [--fast|--full|--deep|--guest NAME]`, `./tools/size.sh`, `./tools/check-docs.sh`, `./tools/bench.sh`, `./tools/fuzz.sh`, `./tools/boot.sh [--system]`, `./tools/pin.sh`, `./tools/gc.sh`, `./tools/landed.sh [--remote]`.
 - `idl`, `kernel`, `system`, `os`, and `.github` are separate Git repos (`tools -> os/tools`). Commit in the owning repo.
 - `spec/` holds law and contracts only; history and measurements live in commit messages and `os/bench/*.tsv`.
-- No Python anywhere (host tools are Rust in `os/host-tools`). Keep `target/` strictly for disposable build caches and temporary worktrees (each with its own `CARGO_TARGET_DIR`; `/tmp` is 8 GB RAM); every persistent component, port, or upstream fork lives in its own Git repository under `project-silica/`.
+- No disallowed scripting runtimes anywhere (host tools are Rust in `os/host-tools`). Keep `target/` strictly for disposable build caches and temporary worktrees (each with its own `CARGO_TARGET_DIR`; `/tmp` is 8 GB RAM); every persistent component, port, or upstream fork lives in its own Git repository under `project-silica/`.
