@@ -144,16 +144,18 @@ Silica supports two WCAG-AA verified themes:
 - `ThemeKind::DaylightQuartz` (light)
 - `ThemeKind::DarkPrism` (dark)
 
-`AppWindow` synchronizes the active theme automatically on startup (`ProcessInfo::args[0]` and initial `Configure`) and whenever the user toggles the desktop theme (`UiEvent::Theme` / `UiEvent::Configure`). Always draw using `ctx.theme` semantic tokens (`text_primary`, `text_secondary`, `text_muted`, `surface_primary`, `surface_elevated`, `accent_primary`, `accent_tint`, `divider_hairline`, `status_ok`, `status_warn`, `status_danger`) rather than hard-coded RGB values.
+`AppWindow` synchronizes the active theme automatically on startup (`ProcessInfo::args[0]` and initial `Configure`) and whenever the user changes the desktop theme (a new `UiEvent::Configure`). Always draw using `ctx.theme` semantic tokens (`text_primary`, `text_secondary`, `text_muted`, `surface_primary`, `surface_elevated`, `accent_primary`, `accent_tint`, `divider_hairline`, `status_ok`, `status_warn`, `status_danger`) rather than hard-coded RGB values.
 
 ## `EventCtx` & Input Handling
 
 `App::on_event` receives decoded `silica_sdk::UiEvent` values:
-- `UiEvent::Key { usage: u16, pressed: bool, mods: u8, ch: u32 }` — USB HID Page 7 `usage`, modifier bitmask (`MOD_SHIFT`, `MOD_CTRL`, `MOD_ALT`, `MOD_SUPER` in `silica_sdk::protocols::ui::events`), and Unicode scalar `ch` (when non-zero).
+- `UiEvent::Key { usage: u16, pressed: bool, repeat: bool, mods: u8, ch: u32 }` — USB HID Page 7 `usage`, compositor key `repeat`, modifier bitmask (`MOD_SHIFT`, `MOD_CTRL`, `MOD_ALT`, `MOD_SUPER` in `silica_sdk::protocols::ui::events`), and Unicode scalar `ch` (when non-zero).
 - `UiEvent::PointerMove { x: i32, y: i32, mods: u8 }` — surface-local pointer coordinates.
-- `UiEvent::PointerButton { button: u8, pressed: bool, x: i32, y: i32, mods: u8 }` — `button == 1` is primary click.
-- `UiEvent::PointerWheel { dx: i32, dy: i32, mods: u8 }` — scroll wheel deltas.
-- `UiEvent::Focus { focused: bool }`, `UiEvent::Theme { dark: bool }`, `UiEvent::Configure { width: u32, height: u32, flags: u32 }`, `UiEvent::Close`.
+- `UiEvent::PointerButton { button: u16, pressed: bool, x: i32, y: i32, mods: u8 }` — `button == 1` is primary click.
+- `UiEvent::PointerWheel { dx: i32, dy: i32, dx_120: i16, dy_120: i16, mods: u8 }` — scroll deltas in steps and in `1/120` detents (`UiEvent::wheel_120`).
+- `UiEvent::Text { .. }` — composed text (`ev.text_str()`).
+- `UiEvent::Configure { width: u32, height: u32, flags: u32, serial: u32, scale_pct: u16 }` — the window's whole state: size, focus (`CONFIGURE_FOCUSED`), theme (`CONFIGURE_DARK`), tile and scale. `AppWindow` applies it before your `on_event` sees it and always redraws and presents afterwards, naming `serial`, so the desktop knows your window shows its current state.
+- `UiEvent::PointerLeave`, `UiEvent::Close`.
 
 `EventCtx` (passed to both `on_event` and `on_a11y_action`) provides:
 - `ctx.width()`, `ctx.height()`, `ctx.theme_kind()`, `ctx.theme()`, `ctx.focused()`, `ctx.tile()`
