@@ -29,6 +29,7 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 | Networking & storage | Linux tap interop + hostile peers (`interop`), RFC vectors, parser fuzzers, GPT/CoW crash-cut tests (M5) |
 | Production hygiene | `server_image` boots production image (no `harness`) with every test hook word on cmdline and fails if any is present or obeyed |
 | Boot & docs | 1/2/8/64 vCPUs x 256 MB/16 GB; `tools/check-docs.sh` (required docs, `UNSAFE_MODULES.md` table & retired specs); `tools/repro.sh --system` byte-identical builds |
+| Desktop & apps | Seeded DST sequence harness over the compositor core (input, configure, attach, commit, resize, tile, lock, client death, restart) asserting window invariants; host render goldens (`tools/golden.sh`) for every widget and screen in Light and Dark at 100% and 200% scale, compared per channel against approved PNGs, with changes shown in the PR for human approval; guest `desktopcheck` compares `capture_frame` output with the same goldens; doc examples in `docs/sdk` compile in `--fast`; the hardcoding gate (`os/host-tools` `hardcode`, ratchet `os/bench/hardcode.tsv`) rejects user-visible literals outside message catalogs and drawing constants outside tokens |
 
 ## 3. Performance & Size Gates
 

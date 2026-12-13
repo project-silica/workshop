@@ -1,0 +1,36 @@
+# Words a person using Silica never reads outside System Report
+# (docs/design/HIG.md section 10). One lower-case word per line; matched as a
+# whole word in user-visible strings by the hardcoding gate (os/host-tools
+# hardcode) and, once they exist, in message catalogs.
+# Service and process names.
+netd
+fsd
+fskey
+sessiond
+pkgstore
+devmgr
+logd
+audiod
+compositor
+# Capability-model and protocol terms.
+cap
+caps
+capability
+capabilities
+endpoint
+endpoints
+grant
+grants
+scope
+scoped
+idl
+untyped
+badge
+# Network and storage internals.
+mtu
+time_wait
+volfs
+aead
+# Retired product names.
+telemetry
+vault
