@@ -229,7 +229,8 @@ Capabilities declared in `silica-app.toml` are placed at fixed offsets from `sil
 | `+3` | `net:dns` | `silica.net.Dns:lookup` | `dns()` / `dns_client()` |
 | `+4` | `net:tcp` | `silica.net.Tcp:connect` (outbound only) | `tcp()` / `tcp_client()` |
 | `+5` | `bundle:ro` | `silica.fs.Directory` (read-only bundle root) | `bundle()` / `bundle_client()` |
-| `+6 + i` | `dir:<name>:r\|rw` | `silica.fs.Directory` scoped to `/apps/<id>/<name>` | `dir(i)` / `dir_by_name(name)` / `dir_client*` |
+| `+6..=+10` | *(system bundles only)* | Home, volumes, devices, system, slots (signed `system.keys` bundles only) | `SLOT_HOME`..`SLOT_SLOTS` |
+| `+11 + i` | `dir:<name>:r\|rw` | `silica.fs.Directory` scoped to `/apps/<id>/<name>` | `dir(i)` / `dir_by_name(name)` / `dir_client*` |
 
 Unknown or privileged capabilities (e.g. `machine`, `root`, `system:power`, `ui:shell`, `session:control`, `net:listen`, `bundle:rw`, or path-escaping `dir:../etc:rw`) are refused by name (`AppManifestError::ForbiddenCap`).
 
