@@ -15,6 +15,24 @@ cd workshop
 ./tools/test.sh --fast            # lint, host tests, builds, fast guest suite
 ```
 
+## Desktop
+
+Run `./tools/boot.sh --desktop --gui --resolution 1920x1080`. In Settings,
+open Displays to change the virtual scanout or the session scale. On a
+firmware-only framebuffer, resolution stays fixed. The virtual GPU accepts
+host resizes at least 800 pixels wide and 600 high, up to the pixel count of
+1920×1080. Outside that range the previous mode stays active. Run
+`./tools/test.sh --guest desktop_virtio` for the live GPU test, or
+`./tools/test.sh --guest desktop` for the fixed framebuffer.
+
+Each Terminal tab starts in the signed-in user's home. Use `ls`, `cd`,
+`cat`, `cp`, `mv`, `rm` and `open`. Quote names with spaces. Both `/` and
+`~` refer to the granted home. `cp` copies a file to a new name, and `mv`
+moves a file or directory to a new name. `rm` moves an entry to `~/Trash`
+and refuses to overwrite an existing entry. `cat` prints UTF-8 files up to
+64 KiB. For larger documents, `open` sends a read-only file capability to
+the associated application.
+
 ## Documentation & Layout
 
 - [AGENTS.md](AGENTS.md) — Engineering workflow, autonomy contract, and commands.
@@ -22,5 +40,6 @@ cd workshop
 - [spec/IDL.md](spec/IDL.md) — IDL grammar, wire format, and Rust codegen.
 - [spec/UNSAFE_MODULES.md](spec/UNSAFE_MODULES.md) — Machine-parsed `unsafe` allowlist.
 - [spec/OPEN_WORK.toml](spec/OPEN_WORK.toml) — Active work backlog.
+- [Porting toolkits](docs/PORTING_TOOLKITS.md) includes a complete Surface adapter and a build from the printed source.
 - [docs/SDK.md](docs/SDK.md) & [docs/RUNTIMES.md](docs/RUNTIMES.md) — Application SDK, WASI 0.2, and capability-scoped C ABI guides.
 - Sub-repositories pinned in `bootstrap.pins`: `idl/`, `kernel/`, `system/`, `os/` (`tools -> os/tools`), and `.github/`. Each has its own `README.md`.
