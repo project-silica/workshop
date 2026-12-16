@@ -36,5 +36,5 @@ for repo in idl kernel os system .github; do
 done
 
 [ ! -x tools/sync.sh ] || ./tools/sync.sh
-[ -f spec/ARCHITECTURE.md ] || die "spec/ARCHITECTURE.md missing; this is not a complete workshop checkout"
+[ -f spec/SPEC.md ] || die "spec/SPEC.md missing; this is not a complete workshop checkout"
 echo "BOOTSTRAP: OK"

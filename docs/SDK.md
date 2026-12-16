@@ -201,20 +201,40 @@ if let Some(mut dir) = ctx.grants().dir_client_by_name("notes") {
 
 ---
 
-## 3. Porting Foreign Toolkits & Runtimes (`Surface` v7)
+## 3. Porting Foreign Toolkits & Runtimes (`Surface` v8)
 
 Applications that bring their own rendering engine, event loop, or Rust `std` / C runtime (such as a browser engine, game, or foreign UI toolkit) talk directly to `silica_sdk::Surface` (for `silica_rt` programs) or `silica_sdk::NativeSurface` (feature `native`, for Rust `std` programs on Silica's non-POSIX libc).
+
+The [toolkit porting guide](PORTING_TOOLKITS.md) includes a complete
+software renderer and a clean build from its source block. For a new native
+app, use the counter above. `silica_sdk::kit` re-exports `silica_ui::kit`.
+Keep durable state in your `KitApp`, use stable keys for repeated children,
+and derive the tree from the current `ViewCtx`. Keep service calls in
+`update`, since `view` can run again on a scale or theme change.
+
+### Surface v8 input and data transfer
+
+Use `Surface::client()` for the generated protocol methods. Handle a missing
+client during reconnection. `clipboard_offer` lends a read-only frame with
+MIME labels and a byte length. `clipboard_types` and `clipboard_read` require
+focus. Lend a writable destination and consume only the returned length.
+Keep the offer alive while it is available. `start_drag` also requires an
+active primary pointer grab. Call `set_text_input` with the caret rectangle
+and surrounding text while editing, and disable it on blur. Never send a
+password as surrounding text. Append committed `UiEvent::Text` chunks via
+`text_str()` in order. A single user-visible character can span records.
 
 ### Worked Example: Servo (`servo/ports/servoshell/silica/`)
 
 Servo runs as a Rust `std` application over `silica-native` + `silica_sdk::NativeSurface` without any POSIX shims or background polling threads:
 
-1. **Surface Creation & Double Buffering:** Construct `NativeSurface::on(compositor_cap, SurfaceSpec { title, role: SurfaceRole::Normal, min_width, min_height, glass_height }, w, h)` and call `connect()`. `Surface` lends one 4 KiB event-ring page (`EVENT_RING_VERSION = 4`) and two client-owned BGRA8888 `SharedMemory` pixel buffers (`attach` + `attach_back`). The client always draws into the non-displayed buffer via `frame()` / `scaled_canvas()`.
+1. **Create the surface.** Call `NativeSurface::on(compositor_cap, SurfaceSpec { title, role: SurfaceRole::Normal, min_width, min_height, glass_height }, w, h)` and then `connect()`. The SDK lends the compositor a 4 KiB event ring (`EVENT_RING_VERSION = 4`) and read-only access to client-owned BGRA8888 pixels. Draw via `frame()` or `scaled_canvas()`. When a second buffer fits, the SDK draws into the one off screen. It can also operate with a single buffer.
 2. **Level-Triggered Seqlock State + Edge Events:** Call `poll_events(&mut events)` on wakeup (`SIG_SURFACE_EVENTS`). `Surface` drains edge events (`Key`, `Text`, `PointerMove`, `PointerButton`, `PointerWheel`, `PointerLeave`, `A11yPerform`, `Close`) AND reads the lock-free seqlock `SurfaceState` slot at byte offset `3840` of the same 4 KiB page. Even if pointer motion overflows the ring while a heavy frame renders, the latest `width`, `height`, `scale_pct`, `focused`, `dark`, `accent`, `tile`, `closed`, and `serial` are never lost.
 3. **Compositor-Owned Glass & Window Geometry:** The compositor owns outer 16 px rounded corners, layered shadows, and live linear-light backdrop blur. The client draws a crisp rectangular surface, leaves pixels transparent (`alpha == 0`) behind glass bars, and declares drag zones, client-owned controls, and optical material regions in a single call to `surface.set_regions(&drag, &controls, &material)`.
-4. **Vsync Pacing & Partial Damage:** Pass damaged `WireRect`s to `present(&damage)` or `present_paced(&damage, SIG_FRAME_DONE)`. The compositor notifies `SIG_FRAME_DONE` once the frame is composited (including for occluded or minimized surfaces so paced loops never stall).
+4. **Present changed pixels.** Pass damaged rectangles to `present(&damage)` or `present_paced(&damage, SIG_FRAME_DONE)`. Servo uses `frame_damage()` to compare completed software frames against the displayed buffer. On `None`, skip presentation and leave pacing idle. An empty list would request a full repaint. After a successful paced present, wait for `SIG_FRAME_DONE` before submitting the next frame. Occluded and minimized surfaces also receive completion.
 5. **Push-Model Accessibility (Zero Blocking Pulls):** Build an `A11yTree` in-process and push it via `surface.push_a11y_tree(&tree)` (`Surface::set_a11y_tree @16`, backed by a single reusable read-only lent frame). Handle semantic actions directly when `UiEvent::A11yPerform { node_id, action }` arrives in the normal event stream—no extra endpoint, thread, or blocking IPC server is required.
-6. **Compositor Restart & Revocation:** When `surface.lost()` reports `Some(Lost::PeerGone)`, wait for `SIG_COMPOSITOR_RESTART` on `slots::EVENTS` and call `surface.connect()` to restore the window with preserved application state. `Some(Lost::Revoked)` means the user revoked the app's `ui` grant; exit cleanly.
+6. **Handle restart and revocation.** After `Some(Lost::PeerGone)`, wait for `SIG_COMPOSITOR_RESTART` on `slots::EVENTS` and call `surface.connect()` to restore the window with preserved app state. Exit cleanly on `Some(Lost::Revoked)`.
+7. **Respond to memory pressure.** Hold a `silica_native::MemoryWatch` for the process lifetime. On the low-memory wake, Servo requests WebRender cache eviction and script garbage collection, clears resident HTTP and glyph caches, and trims free heap storage. The notification is driven by allocator activity.
 
 ---
 
@@ -250,15 +270,41 @@ Capabilities declared in `silica-app.toml` are placed at fixed offsets from `sil
 | Offset | Manifest Cap | Protocol & Scope | `Grants` Accessor |
 | --- | --- | --- | --- |
 | `+0` | `ui` | `silica.ui.Compositor` (app-badged identity grant) | `compositor()` / `compositor_client()` |
-| `+1` | `session:observe` | `silica.session.Manager:observe` | `session()` / `session_client()` |
+| `+1` | `session:observe` or `session:launch` | `silica.session.Manager` observation or observation plus launch | `session()` / `session_client()` |
 | `+2` | `audio:play` | `silica.audio.Mixer:play` | `audio()` / `audio_client()` |
 | `+3` | `net:dns` | `silica.net.Dns:lookup` | `dns()` / `dns_client()` |
 | `+4` | `net:tcp` | `silica.net.Tcp:connect` (outbound only) | `tcp()` / `tcp_client()` |
 | `+5` | `bundle:ro` | `silica.fs.Directory` (read-only bundle root) | `bundle()` / `bundle_client()` |
 | `+6..=+10` | *(system bundles only)* | Home, volumes, devices, system, slots (signed `system.keys` bundles only) | `SLOT_HOME`..`SLOT_SLOTS` |
-| `+11 + i` | `dir:<name>:r\|rw` | `silica.fs.Directory` scoped to `/apps/<id>/<name>` | `dir(i)` / `dir_by_name(name)` / `dir_client*` |
+| `+11` | `notify` | `silica.ui.Notifications:notify` | `notifications_client()` |
+| `+12` | `picker` | `silica.session.Picker:open+save` | `picker_client()` |
+| `+13` | single-instance delivery | `silica.app.Activation` server | `activation()` |
+| `+14 + i` | `dir:<name>:r\|rw` | `silica.fs.Directory` scoped to `/apps/<id>/<name>` | `dir(i)` / `dir_by_name(name)` / `dir_client*` |
 
 Unknown or privileged capabilities (e.g. `machine`, `root`, `system:power`, `ui:shell`, `session:control`, `net:listen`, `bundle:rw`, or path-escaping `dir:../etc:rw`) are refused by name (`AppManifestError::ForbiddenCap`).
+
+### Opening documents and notifying the user
+
+Declare `handles = ["text/*"]` and `single_instance = true` to receive text
+documents. Serve `silica.app.Activation` on `SLOT_ACTIVATION` alongside the
+event notification using `serve_events_until` and `activation::dispatch`.
+An activation may carry only arguments. Match names in order to the present
+file handles (up to four). Treat names as labels. Wrap each handle in
+`Channel::owned` to call `silica.fs.File`. Return `busy` if accepting a
+document would discard edits. See [Text](../system/desktop/apps/text/src/main.rs)
+for the event loop.
+
+For a user-initiated Open or Save, request `picker`. Pass MIME filters to
+`open_file` or `open_files`. Use `save_file` with a suggested name and MIME
+type to get a writable file. Keep the document dirty until writes and
+`sync` succeed. Cancellation leaves the current document unchanged.
+To open a file in another application, request `session:launch` and pass a
+read-only handle, display name and MIME type to `Manager::open`.
+
+With `notify`, call `notifications_client().post` on the available client
+with a title, body, action labels and icon. Keep the returned ID to dismiss
+your own notification. Listing other applications' notifications, responding
+and changing Do Not Disturb belong to the desktop shell.
 
 ### O(1) Live Revocation
 
