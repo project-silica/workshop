@@ -13,6 +13,8 @@
 /packages/
 /mlibc/
 /rust/
+/llvm-project/
+/gpu/
 /media/
 /servo/
 # Build caches, logs and per-run tool output.
