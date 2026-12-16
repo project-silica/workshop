@@ -16,7 +16,7 @@
 | system | `native/src/` | The `std` bridge: calls into the runtime inside Silica's libc (`__silica_sys_native_*`) with pointers to the caller's buffers; its own and lent memory as `Mmio`, `ReadLentMem` as a mutable slice of memory lent only read-only |
 | system | `proc/src/` | Filling a child's memory through the parent's scratch mapping; the root task's view of the ramdisk |
 | system | `hosted/src/` | The hosted ABI (`sys_*`, `silica_*`): pointers and lengths a program passes, thread stacks and thread-local data laid out in its memory, the thread pointer, its image's TLS segment, futex words |
-| system | `init/src/`, `systest/src/`, `stress/src/`, `devmgr/src/`, `hostedcheck/src/`, `wasicheck/src/` | Program entry symbols; destroying objects the program made; `devmgr`: firmware tables and configuration space |
+| system | `init/src/`, `systest/src/`, `stress/src/`, `devmgr/src/`, `hostedcheck/src/`, `wasicheck/src/`, `hosted/programs/hosted-std/src/arch/` | Program entry symbols; destroying objects the program made; `devmgr`: firmware tables and configuration space; `hosted-std`: raw POSIX `mmap`/`mprotect`/JIT test FFI |
 | system | `storage/fs/tests/memory.rs` | A counting allocator: the engine holds no more memory than its configuration says |
 | system | `drivers/framework/src/` | Device registers and DMA memory as `Mmio`; drivers go through those accessors |
 | system | `rt/fuzz/fuzz_targets/`, `drivers/framework/fuzz/fuzz_targets/`, `drivers/nvme/fuzz/fuzz_targets/`, `drivers/e1000e/fuzz/fuzz_targets/`, `devmgr/fuzz/fuzz_targets/` | Host memory standing in for registers and shared memory a hostile device or peer writes |
