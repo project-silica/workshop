@@ -1,6 +1,6 @@
 # Component revisions for a fresh checkout.
 idl b45b8c31957643bf76f524bed5bcc88202f8f551
 kernel 3a868c4edd671a90065c03007a1f6bb63a019583
-os a5c2e90314381e5fcea4ea5d0bd06680e183bf3d
-system dcb98c6503167de39fb7ef362a44e0fd06c29a4e
+os 4baa99160fe7473d01efc657acbdc2ef57cbd65d
+system a16e2ff9f389f160c1f4122cf4053877eb6e6d0a
 .github 2ad704ce0cb58960ba76ff046e8067a4005b7d14
