@@ -8,11 +8,13 @@ For WASI 0.2 components and the non-POSIX C ABI (`silica.h`), see [RUNTIMES.md](
 
 ## 1. Quick Start (`./tools/sdk.sh`)
 
+Run `./tools/toolchain.sh` first to install the native compilers and freestanding libraries. The default `amd64` port supports both Intel and AMD processors. For Arm64, pass `--arch aarch64` to both `build` and `pack`.
+
 ```bash
 # 1. Scaffold a new #![no_std], #![forbid(unsafe_code)] GUI app
 ./tools/sdk.sh new notepad target/notepad
 
-# 2. Cross-compile offline for x86_64-silica-user
+# 2. Cross-compile offline for amd64-projectsilica-silica
 ./tools/sdk.sh build target/notepad        # pass --debug for debug symbols
 
 # 3. Pack and sign as a pkgstore bundle (emits dev.keys when --seed is omitted)
@@ -30,7 +32,7 @@ For WASI 0.2 components and the non-POSIX C ABI (`silica.h`), see [RUNTIMES.md](
 - `silica-app.toml` — declarative capability manifest validated by `sessiond` and `sdk.sh pack`.
 - `src/main.rs` — interactive GUI app with accessibility support.
 
-`sdk.sh build` cross-compiles offline against `kernel/targets/x86_64-silica-user.json` using `-Zbuild-std=core,alloc,compiler_builtins` and the workshop's vendored sources (respecting `CARGO_TARGET_DIR`).
+`sdk.sh build` uses the registered Silica target, the toolchain's freestanding `core`, `alloc` and `compiler_builtins`, and the workshop's vendored sources. `pack` takes release builds from the same `CARGO_TARGET_DIR` and checks the ELF machine and executable entry before signing. Use `--bin <path>` to supply a specific executable, including a debug build.
 
 ---
 

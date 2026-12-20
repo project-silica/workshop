@@ -54,7 +54,7 @@ Raising any ceiling requires explicit human approval and recorded measurement.
 
 - **Kernel contains ONLY:** address spaces/page tables, threads, scheduling, capabilities, IPC (`Call`/`Send`/`Recv`/`ReplyRecv`/`SignalRecv`), interrupt routing, timers, IOMMU programming, exception delivery, boot handoff, read-only telemetry/crash record. Zero filesystems, network stack, device drivers (beyond IRQ controller, timer, early serial), naming, or security policy.
 - **10 Object Types (final):** `Untyped`, `CapSpace`, `Thread`, `AddressSpace`, `Frame`, `Endpoint`, `Notification`, `SchedContext`, `Hw`, `Vcpu`.
-- **64-bit only:** `x86-64-v3` (NX, x2APIC, XSAVE, invariant TSC), `aarch64` (Armv8.0+, PAN where present), `riscv64` (M8). No 32-bit/compat mode, no POSIX/Linux/Wayland emulation layers.
+- **64-bit only:** `AMD64 v3` (NX, x2APIC, XSAVE, invariant TSC), `aarch64` (Armv8.0+, PAN where present), `riscv64` (M8). No 32-bit/compat mode, no POSIX/Linux/Wayland emulation layers.
 - **Capability-native runtime boundary (`hosted/` & WASI):** `hosted/` and WASI adapters map language runtimes directly onto explicit capability-scoped handles (directory caps, typed channels, streams, clocks) on native Silica targets. External projects ported to Silica live in dedicated versioned repositories under `project-silica/`, adapt directly to Silica's capability model, and ship as signed `pkgstore` bundles.
 - **Deleted legacy -> Silica replacement:**
   - `fork`/`exec` -> `spawn(image, caps)`
@@ -98,7 +98,7 @@ Everything in this section is open to autonomous iteration and optimization with
 - **VM & TLB:** Page-table-directed `unmap_range` (never scan `AsHeader::maps`); selective `invlpg` shootdowns for <= 32 pages before falling back to PCID/ASID bump; page-selective IOTLB + pipelined multi-DMAR flush on VT-d.
 - **IPC capability metadata:** Write the 4-bit `ObjectType` of each transferred capability (up to 4) into a reserved word in the receiver's IPC buffer so `Handle::object_type()` costs 0 syscalls.
 - **Idle watch & power:** Measure hardware `HLT` wake cost at boot and cap `IDLE_WATCH_MAX_NS` at `2 * halt_wake_ns` (max 16 us), activating watch polling only when the CPU has no other runnable `SchedContext`. Update `IrqWatch::cpu` on `irq_move`.
-- **Architecture parity:** Optimize `aarch64` syscall entry/exit to match `x86_64` (callee-clobbered register subset, lazy FPU via `CPACR_EL1.FPEN`, conditional `dsb ish`). Real-hardware confinement priority: VT-d RMRR -> AMD-Vi (`IVRS`) -> Arm SMMUv3 -> `riscv64`.
+- **Architecture parity:** Optimize `aarch64` syscall entry/exit to match `amd64` (callee-clobbered register subset, lazy FPU via `CPACR_EL1.FPEN`, conditional `dsb ish`). Real-hardware confinement priority: VT-d RMRR -> AMD-Vi (`IVRS`) -> Arm SMMUv3 -> `riscv64`.
 
 ### 5.2 Placement & SMP Topology
 - **Mechanism in kernel, policy in userspace:** Kernel passes flat per-CPU topology (`llc_domain`, `numa_node`, `smt_sibling`, `core_kind`) in `RootInfo`. `init` places management services (`init`, `logd`, `devmgr`, `remote`) on housekeeping CPU 0 and co-locates data-plane chains (`virtio-net`/`e1000e` + `netd` + `httpd`, `nvme`/`virtio-blk` + `partitions`) in one LLC domain on dedicated cores. `devmgr` gives every driver its **own** `SchedContext`.
@@ -148,13 +148,13 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 | Trigger | Command |
 | --- | --- |
 | Iterating on one path | `./tools/test.sh --guest NAME` or `cargo test -p <crate> <name>` |
-| Before landing on `main` | `./tools/test.sh --fast` (lint, host & DST tests, x86_64 builds, `arch_boundary`, fast x86_64 guests, `unsafe`, `no_python`, `docs`, `size`) |
-| Before `./tools/pin.sh` | `./tools/test.sh --full` (x86_64 guest/boot matrix, x86_64 builds, Miri, Loom, tool tests; `--only <axis>` runs `guests`, `aarch64`, `formal`, `miri`, `loom`, `kani`, `fuzz`, `bench`, or `tools` independently) |
+| Before landing on `main` | `./tools/test.sh --fast` (lint, host & DST tests, amd64 builds, `arch_boundary`, fast amd64 guests, `unsafe`, `no_python`, `docs`, `size`) |
+| Before `./tools/pin.sh` | `./tools/test.sh --full` (amd64 guest/boot matrix, amd64 builds, Miri, Loom, tool tests; `--only <axis>` runs `guests`, `aarch64`, `formal`, `miri`, `loom`, `kani`, `fuzz`, `bench`, or `tools` independently) |
 | After touching any parser/boundary | `./tools/fuzz.sh --repo <repo>` (10 min/target clean; coverage floors never drop) |
 | After touching a measured path | `./tools/bench.sh --only insns`, then KVM timings (`--compare A,B`) on idle host |
-| Declaring a milestone | `SILICA_MILESTONE=<n> ./tools/test.sh --deep --fresh` (defaults to `--arch x86_64`; adds fuzzing, Kani, benchmarks) |
+| Declaring a milestone | `SILICA_MILESTONE=<n> ./tools/test.sh --deep --fresh` (defaults to `--arch amd64`; adds fuzzing, Kani, benchmarks) |
 
-`--fast`, `--full`, `--deep`, and nightly CI default to `--arch x86_64`, while `arch_boundary` guards portability cheaply across architectures. `--arch all` is opt-in for cross-architecture work.
+`--fast`, `--full`, `--deep`, and nightly CI default to `--arch amd64`, while `arch_boundary` guards portability cheaply across architectures. `--arch all` is opt-in for cross-architecture work.
 
 ### 6.2 Verification Oracles by Layer
 
@@ -183,7 +183,7 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 - **Size & fuzz:** `tools/size.sh` enforces §2 budgets; `tools/fuzz.sh` enforces `<crate>/fuzz/coverage-floor.tsv` (floors never decrease).
 
 ### 6.4 Hosted CI & Release Policy
-- **Hosted CI (`.github/.github/workflows/`):** `pre-merge.yml` routes docs-only changes to a fast gate and otherwise runs 4 sharded `--fast` jobs + `check-deps.sh`; `nightly.yml` runs 4 parallel axes (`full-x86_64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). `os/tools/image/Containerfile` (`ubuntu:26.04`) defines the pinned toolchain image.
+- **Hosted CI (`.github/.github/workflows/`):** `pre-merge.yml` routes docs-only changes to a fast gate and otherwise runs 4 sharded `--fast` jobs + `check-deps.sh`; `nightly.yml` runs 4 parallel axes (`full-amd64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). `os/tools/image/Containerfile` (`ubuntu:26.04`) defines the pinned toolchain image.
 - **Versioning & channels:** Platform API (`idl` + `libsys`) uses a monotonically increasing integer **API level**; OS releases use `YYYY.MM.patch` (`release/<version>` on `os`). Promote tested images without rebuilding: `nightly` (daily from M4), `beta` (weekly after 72 h soak + zero perf regression from M6), `stable` (every 6 weeks after 2 weeks clean in `beta`, upgrade/rollback verified, outside-dev trial complete, no earlier than M9).
 
 ---
