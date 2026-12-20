@@ -346,6 +346,44 @@ CARGO_TARGET_DIR=target/host-tools cargo run --manifest-path os/host-tools/Cargo
 ./tools/sdk.sh verify target/my-app-bundle target/pkg.keys
 ```
 
+### Native packaging tools
+
+Build the same Rust commands for a Silica guest from the workshop root.
+Use `aarch64-projectsilica-silica` for Arm64.
+
+```bash
+target=amd64-projectsilica-silica
+(
+  cd os
+  CARGO_TARGET_DIR="$PWD/../target/native-packaging" ../tools/silica-cargo.sh \
+    build --release --locked --offline --target "$target" --bin pkgmake --bin silica-sdk
+)
+./tools/test.sh --arch all --guest toolchain
+```
+
+The executables are in `target/native-packaging/$target/release/`. The test
+launches each as a Silica child with explicit directory grants. It uses
+a public test fixture for signing. Keep production signing keys offline.
+
+In a native workspace, `silica-sdk new example /work/example` resolves the
+SDK under `/work/system/sdk`. Set `SILICA_ROOT` to select another granted
+workspace. A path in the environment grants no access by itself.
+
+For application bundles, run `silica-sdk verify /bundle /trust/keys` with
+read-only access to the bundle and separately provisioned public keys.
+For a detached manifest, run the following command with one trusted signer
+record, the expected package name and a stable read-only source tree.
+
+```text
+pkgmake verify /trust/keys protocols /src /out/manifest /out/signature
+```
+
+The command checks both signatures and reconstructs the canonical manifest
+from all files under `/src`. It prints the package identity on success.
+Changing a file, adding an unlisted file, omitting a file or supplying a
+different package name fails verification. The check covers the bytes read
+during that invocation. Use the package store for immutable installation.
+
 ### Importing & Dynamic Discovery
 
 Clients holding `silica.pkg.Store:import` install bundles atomically in three steps:
