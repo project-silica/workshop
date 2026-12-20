@@ -14,6 +14,7 @@
 /mlibc/
 /rust/
 /llvm-project/
+/toolchain/
 /gpu/
 /media/
 /servo/

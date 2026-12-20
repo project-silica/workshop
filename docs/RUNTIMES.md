@@ -38,7 +38,7 @@ Exit codes: `0` clean exit / `Ok(())`, `1` `Err(())`, `2` invalid module or miss
 
 ## 2. Native Silica C/C++/Rust Toolchain & Capability-Scoped C ABI
 
-Silica provides a first-class C/C++/Rust toolchain (`x86_64-unknown-silica`, `aarch64-unknown-silica`) built offline from `project-silica/llvm-project`, `project-silica/mlibc` (with `ld-silica.so`, `libc.{so,a}`, `libunwind`, `libc++abi`, `libc++`), and `project-silica/rust` (`std::os::silica`, PIE+ASLR, DWARF unwinding, 128-bit atomics). Build and install it with `./tools/toolchain.sh`.
+Silica provides a first-class C/C++/Rust toolchain (`amd64-projectsilica-silica`, `aarch64-projectsilica-silica`) built offline from `project-silica/llvm-project`, `project-silica/mlibc` (with `ld-silica.so`, `libc.{so,a}`, `libunwind`, `libc++abi`, `libc++`), and `project-silica/rust` (`std::os::silica`, PIE+ASLR, DWARF unwinding, 128-bit atomics). Build and install it with `./tools/toolchain.sh`.
 
 For minimal non-POSIX C programs without `mlibc`, `system/hosted/include/silica.h` (linked via `silica.o`) provides a compact capability-scoped C ABI. A program reaches only the directories, pipes, memory budget, and options its parent explicitly granted.
 
