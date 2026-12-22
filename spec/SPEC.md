@@ -77,7 +77,8 @@ Raising any ceiling requires explicit human approval and recorded measurement.
 - **Dependency direction (`tools/check-deps.sh`):**
   - `idl` -> nothing
   - `kernel` -> `idl` only
-  - `system` (and future component repos) -> `idl`, `kernel/{libsys,silica-formats}` only
+  - `system` (and future component repos) -> `idl`, `kernel/{libsys,silica-formats,silica-accel}` only
+  - `silica-accel` (code for a processor's own instructions) is for programs: no other crate of `kernel` depends on it, so its `unsafe` is never in the kernel or the loader.
   - `os` -> any repo (host tools speak native protocols)
   - Nothing depends on `os` or `workshop`.
 - **`unsafe`:** forbidden everywhere outside `spec/UNSAFE_MODULES.md`; every `unsafe` block states its invariant at the call site. `no_std` + zero external runtime crates in `kernel` and `idl/rt`.
