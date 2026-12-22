@@ -12,8 +12,10 @@ cd workshop
 ./bootstrap.sh
 ./tools/init.sh
 ./tools/boot.sh --system          # amd64 system image (add --arch aarch64 for Arm)
-./tools/test.sh --fast            # lint, host tests, builds, fast guest suite
 ```
+
+For the full fast suite, first [build the native toolchain](docs/RUNTIMES.md#2-native-silica-ccrust-toolchain--capability-scoped-c-abi).
+Then run `./tools/test.sh --fast` for lint, host tests, builds and guest checks.
 
 ## Desktop
 
@@ -43,3 +45,4 @@ the associated application.
 - [Porting toolkits](docs/PORTING_TOOLKITS.md) includes a complete Surface adapter and a build from the printed source.
 - [docs/SDK.md](docs/SDK.md) & [docs/RUNTIMES.md](docs/RUNTIMES.md) — Application SDK, WASI 0.2, and capability-scoped C ABI guides.
 - Sub-repositories pinned in `bootstrap.pins`: `idl/`, `kernel/`, `system/`, `os/` (`tools -> os/tools`), and `.github/`. Each has its own `README.md`.
+- `./bootstrap.sh --toolchain` also checks out the pinned `toolchain/`, `llvm-project/`, `mlibc/` and `rust/` sources.
