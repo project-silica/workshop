@@ -82,6 +82,7 @@ Raising any ceiling requires explicit human approval and recorded measurement.
   - `os` -> any repo (host tools speak native protocols)
   - Nothing depends on `os` or `workshop`.
 - **`unsafe`:** forbidden everywhere outside `spec/UNSAFE_MODULES.md`; every `unsafe` block states its invariant at the call site. `no_std` + zero external runtime crates in `kernel` and `idl/rt`.
+- **Compiler:** the latest stable Rust release, the same in every repository's `rust-toolchain.toml` and in Silica's own fork, which builds everything that ships. No unstable feature or option in Silica's code. The one nightly, in `os/manifest.toml`, is for what exists nowhere else: Miri and the sanitizers of fuzzing.
 - **Vendored external crate allowlist (MIT/Apache-2.0 compatible; adding one requires human approval + size record):**
   - *Kernel runtime:* none (0 external crates).
   - *Userspace (active or vetted for M5–M8):* `hashbrown`, `rustls`, `aws-lc-rs` (or `ring`), `wasmtime` (or `wasmi`), `ttf-parser`, `rustybuzz`, `wgpu` (M8), `tiny-skia` (golden tests only).
@@ -184,7 +185,7 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 - **Size & fuzz:** `tools/size.sh` enforces §2 budgets; `tools/fuzz.sh` enforces `<crate>/fuzz/coverage-floor.tsv` (floors never decrease).
 
 ### 6.4 Hosted CI & Release Policy
-- **Hosted CI (`.github/.github/workflows/`):** `pre-merge.yml` routes docs-only changes to a fast gate and otherwise runs 4 sharded `--fast` jobs + `check-deps.sh`; `nightly.yml` runs 4 parallel axes (`full-amd64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). `os/tools/image/Containerfile` (`ubuntu:26.04`) defines the pinned toolchain image.
+- **Hosted CI (`.github/.github/workflows/`):** `pre-merge.yml` routes docs-only changes to a fast gate and otherwise runs 4 sharded `--fast` jobs + `check-deps.sh`; `nightly.yml` runs 4 parallel axes (`full-amd64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). Every job installs the published Silica toolchain that `os/manifest.toml` names by release and SHA-256.
 - **Versioning & channels:** Platform API (`idl` + `libsys`) uses a monotonically increasing integer **API level**; OS releases use `YYYY.MM.patch` (`release/<version>` on `os`). Promote tested images without rebuilding: `nightly` (daily from M4), `beta` (weekly after 72 h soak + zero perf regression from M6), `stable` (every 6 weeks after 2 weeks clean in `beta`, upgrade/rollback verified, outside-dev trial complete, no earlier than M9).
 
 ---

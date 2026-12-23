@@ -8,7 +8,7 @@ For WASI 0.2 components and the non-POSIX C ABI (`silica.h`), see [RUNTIMES.md](
 
 ## 1. Quick Start (`./tools/sdk.sh`)
 
-Run `./tools/toolchain.sh` first to install the native compilers and freestanding libraries. The default `amd64` port supports both Intel and AMD processors. For Arm64, pass `--arch aarch64` to both `build` and `pack`.
+Run `./tools/toolchain.sh --prebuilt` first to install the native compilers and freestanding libraries. The default `amd64` port supports both Intel and AMD processors. For Arm64, pass `--arch aarch64` to both `build` and `pack`.
 
 ```bash
 # 1. Scaffold a new #![no_std], #![forbid(unsafe_code)] GUI app
