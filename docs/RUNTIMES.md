@@ -38,7 +38,28 @@ Exit codes: `0` clean exit / `Ok(())`, `1` `Err(())`, `2` invalid module or miss
 
 ## 2. Native Silica C/C++/Rust Toolchain & Capability-Scoped C ABI
 
-Silica provides a first-class C/C++/Rust toolchain (`amd64-projectsilica-silica`, `aarch64-projectsilica-silica`) built offline from `project-silica/llvm-project`, `project-silica/mlibc` (with `ld-silica.so`, `libc.{so,a}`, `libunwind`, `libc++abi`, `libc++`), and `project-silica/rust` (`std::os::silica`, PIE+ASLR, DWARF unwinding, 128-bit atomics). Build and install it with `./tools/toolchain.sh`.
+The hosted targets are `amd64-projectsilica-silica` and `aarch64-projectsilica-silica`.
+The build pairs Silica's LLVM, Clang and LLD with mlibc, `ld-silica.so`,
+libunwind, libc++abi, libc++ and Rust's `std::os::silica`. It also builds
+freestanding Rust core for `riscv64-projectsilica-silica`.
+
+From a fresh workshop, allow network access for source acquisition and
+the Rust bootstrap downloads. Build and verify the compiler on the host.
+
+```sh
+./bootstrap.sh --toolchain
+./tools/init.sh
+./tools/pin.sh --toolchain --check
+./tools/toolchain.sh --arch all
+./tools/test.sh --arch all --guest hosted --guest toolchain --fresh
+```
+
+The four source revisions come from `bootstrap.pins`. Rust's gitlinks
+select Cargo and backtrace and must agree with the separate LLVM checkout.
+Existing checkouts stay in place. If a revision differs or files have
+changed, use a fresh workshop to reconstruct the pinned build. After
+qualifying new source revisions on their main branches, maintainers run
+`./tools/pin.sh --toolchain` to update only these four pins.
 
 For minimal non-POSIX C programs without `mlibc`, `system/hosted/include/silica.h` (linked via `silica.o`) provides a compact capability-scoped C ABI. A program reaches only the directories, pipes, memory budget, and options its parent explicitly granted.
 
