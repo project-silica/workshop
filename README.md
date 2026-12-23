@@ -10,12 +10,13 @@ It boots SMP on `amd64` and `aarch64` under QEMU, confines DMA via IOMMU, serves
 git clone https://github.com/project-silica/workshop.git
 cd workshop
 ./bootstrap.sh
+./tools/toolchain.sh --prebuilt    # Silica's compiler, C library and linker
 ./tools/init.sh
 ./tools/boot.sh --system          # amd64 system image (add --arch aarch64 for Arm)
 ```
 
-For the full fast suite, first [build the native toolchain](docs/RUNTIMES.md#2-native-silica-ccrust-toolchain--capability-scoped-c-abi).
-Then run `./tools/test.sh --fast` for lint, host tests, builds and guest checks.
+Run `./tools/test.sh --fast` for lint, host tests, builds and guest checks.
+You can also [build the toolchain](docs/RUNTIMES.md#2-native-silica-ccrust-toolchain--capability-scoped-c-abi) from its sources.
 
 ## Desktop
 

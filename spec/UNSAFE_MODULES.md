@@ -21,5 +21,6 @@
 | system | `storage/fs/tests/memory.rs` | A counting allocator: the engine holds no more memory than its configuration says |
 | system | `drivers/framework/src/` | Device registers and DMA memory as `Mmio`; drivers go through those accessors |
 | system | `rt/fuzz/fuzz_targets/`, `drivers/framework/fuzz/fuzz_targets/`, `drivers/nvme/fuzz/fuzz_targets/`, `drivers/e1000e/fuzz/fuzz_targets/`, `devmgr/fuzz/fuzz_targets/` | Host memory standing in for registers and shared memory a hostile device or peer writes |
+| os | `fdpass/src/` | A host tool only, never in an image: `sendmsg` with `SCM_RIGHTS`, for which stable Rust has no function |
 
 Programs reach their own and lent memory through `silica_rt::mem` (`Memory::shared`, `SharedMemory`, `Lent`, `peer`) without `unsafe`.

@@ -41,16 +41,22 @@ Exit codes: `0` clean exit / `Ok(())`, `1` `Err(())`, `2` invalid module or miss
 The hosted targets are `amd64-projectsilica-silica` and `aarch64-projectsilica-silica`.
 The build pairs Silica's LLVM, Clang and LLD with mlibc, `ld-silica.so`,
 libunwind, libc++abi, libc++ and Rust's `std::os::silica`. It also builds
-freestanding Rust core for `riscv64-projectsilica-silica`.
+freestanding Rust core for `riscv64-projectsilica-silica`. The compiler is
+the latest stable Rust release and accepts no unstable options.
 
-From a fresh workshop, allow network access for source acquisition and
-the Rust bootstrap downloads. Build and verify the compiler on the host.
+On an AMD64 Linux host, `./tools/toolchain.sh --prebuilt` downloads the
+toolchain `os/manifest.toml` names, checks its SHA-256 and installs it. The
+`toolchain` repository's workflow built it from the pinned sources.
+
+To build it yourself, start from a fresh workshop. Allow network access for
+source acquisition and the Rust bootstrap downloads. Build and verify the
+compiler on the host.
 
 ```sh
 ./bootstrap.sh --toolchain
-./tools/init.sh
 ./tools/pin.sh --toolchain --check
 ./tools/toolchain.sh --arch all
+./tools/init.sh
 ./tools/test.sh --arch all --guest hosted --guest toolchain --fresh
 ```
 
