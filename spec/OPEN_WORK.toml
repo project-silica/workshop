@@ -9,7 +9,7 @@ milestone = 3
 repo = "kernel"
 priority = "P1"
 owner_decision_needed = false
-summary = "Per-AddressSpace map lock, page-table unmap_range, aarch64 hot-path parity (RootInfo::cpu_llc topology, selective <=16-page TLB shootdowns, local Inspect, local private single-frame Unmap, IPC_RECV_TYPES, lazy AddressSpace table zeroing, and 200 us idle-watch cap with Watch::expired decay landed)"
+summary = "CapMove and CapRevoke of Untypeds still stop every processor (Unmap, UnmapRange, Protect, messages, waits and deletions take the locks of those they concern)"
 
 [[item]]
 id = "M3-06"
@@ -44,9 +44,17 @@ owner_decision_needed = false
 summary = "fsd cache memory lent on demand instead of fixed memory=24 (16 MiB) start; profile fs_write4k_sync_p99 with --roofline toward hardware floor"
 
 [[item]]
+id = "M5-10"
+milestone = 5
+repo = "system"
+priority = "P2"
+owner_decision_needed = false
+summary = "A removed file is gone at once for who has it open; who has it mapped keeps it only as far as fsd has room in memory. Keep its blocks until the last capability to it goes, and free them at the next mount after a crash"
+
+[[item]]
 id = "M8-01"
 milestone = 8
 repo = "kernel"
 priority = "P3"
 owner_decision_needed = false
-summary = "Real-hardware confinement: multi-segment VT-d, AMD-Vi (IVRS), Arm SMMUv3, CET/PAC/BTI, aarch64 sbsa-gwdt watchdog, riscv64 HAL (ACPI DMAR Type 1 RMRR parser + reservation and boot.sh --bare-metal-image landed)"
+summary = "Real-hardware confinement: multi-segment VT-d, CET/PAC/BTI, aarch64 sbsa-gwdt watchdog, riscv64 HAL; AMD-Vi with several units or IVMD memory, and SMMUv3 with RMR regions, are written from their specifications and have run on no machine (QEMU models neither)"
