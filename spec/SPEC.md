@@ -87,7 +87,7 @@ Raising any ceiling requires explicit human approval and recorded measurement.
   - *Kernel runtime:* none (0 external crates).
   - *Userspace (active or vetted for M5–M8):* `hashbrown`, `rustls`, `aws-lc-rs` (or `ring`), `wasmtime` (or `wasmi`), `ttf-parser`, `rustybuzz`, `wgpu` (M8), `tiny-skia` (golden tests only).
   - *Host/Dev/Test/Build:* `arbitrary`, `libfuzzer-sys`, `loom`, `kani-verifier`, `proptest`, `criterion`, `r-efi`, `syn`, `quote`, `proc-macro2`, `cc`.
-- **No disallowed scripting runtimes anywhere** (host tools are Rust in `os/host-tools`). License: dual `MIT OR Apache-2.0`.
+- **No comments and no other interpreter in any repository** (`rules`: `os/host-tools/src/rules.rs`; only vendored third-party text keeps its own). Tools are Rust in `os/host-tools`. License: dual `MIT OR Apache-2.0`.
 
 ---
 
@@ -150,7 +150,7 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 | Trigger | Command |
 | --- | --- |
 | Iterating on one path | `./tools/test.sh --guest NAME` or `cargo test -p <crate> <name>` |
-| Before landing on `main` | `./tools/test.sh --fast` (lint, host & DST tests, amd64 builds, `arch_boundary`, fast amd64 guests, `unsafe`, `no_python`, `docs`, `size`) |
+| Before landing on `main` | `./tools/test.sh --fast` (lint, host & DST tests, amd64 builds, `arch_boundary`, fast amd64 guests, `unsafe`, `rules`, `docs`, `size`) |
 | Before `./tools/pin.sh` | `./tools/test.sh --full` (amd64 guest/boot matrix, amd64 builds, Miri, Loom, tool tests; `--only <axis>` runs `guests`, `aarch64`, `formal`, `miri`, `loom`, `kani`, `fuzz`, `bench`, or `tools` independently) |
 | After touching any parser/boundary | `./tools/fuzz.sh --repo <repo>` (10 min/target clean; coverage floors never drop) |
 | After touching a measured path | `./tools/bench.sh --only insns`, then KVM timings (`--compare A,B`) on idle host |

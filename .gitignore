@@ -1,4 +1,3 @@
-# Clones of the component repositories (each is its own Git repository).
 /idl/
 /kernel/
 /os/
@@ -18,5 +17,4 @@
 /gpu/
 /media/
 /servo/
-# Build caches, logs and per-run tool output.
 /target/

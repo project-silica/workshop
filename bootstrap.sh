@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Bring a fresh workshop clone to a runnable state: clone each pinned M0
-# repository into the workshop at its pinned commit, check any that already
-# exist, then let tools/sync.sh do the rest.
-# Reads public repositories only; needs no credentials.
-# --toolchain also clones the pinned compiler and runtime sources.
 set -euo pipefail
 cd "$(dirname "$0")"
 root=$(pwd -P)
@@ -15,8 +10,6 @@ case "$#:${1:-}" in
   *) die "usage: bootstrap.sh [--toolchain]" ;;
 esac
 
-# Resolve every core revision before cloning or executing anything from os.
-# A missing or malformed line cannot turn an existing checkout into a default.
 repos=(idl kernel os system .github)
 declare -A revisions
 for repo in "${repos[@]}"; do
@@ -35,7 +28,6 @@ for repo in "${repos[@]}"; do
       die "$repo HEAD does not contain pinned commit $pin"
     continue
   fi
-  # Only publish a complete checkout. Never replace a concurrent clone.
   mkdir -p target
   stage=$(mktemp -d "$root/target/bootstrap-$repo.XXXXXX") || die "cannot stage $repo"
   trap 'rm -rf "${stage:?}"' EXIT

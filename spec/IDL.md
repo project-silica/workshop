@@ -5,7 +5,7 @@ The compiler (`silica-idlc`) and runtime (`silica-idl-rt`) implement this specif
 ## 1. Files & Naming
 
 - One UTF-8 protocol file per protocol under `idl/protocols/`: protocol `a.b.Name` lives in `protocols/a/b/name.idl` (last segment `snake_case`).
-- `//` line comments; `///` doc comments attach to the following protocol, item, field, or variant and flow into generated code and docs.
+- No comments: `silica-idlc` refuses `//` anywhere in an interface (an already published file may still hold them).
 - Identifiers: `[A-Za-z_][A-Za-z0-9_]*`. Methods, fields, variants: `snake_case`; structs, enums: `CamelCase`; protocol segments: `snake_case` except final `CamelCase`. Rust keywords and reserved generated names are compile errors.
 - Integers: decimal or `0x` hex.
 
@@ -84,11 +84,11 @@ Hand-derived from section 3 and enforced by `idl/idlc/tests/wire_vectors.rs` and
 ## 4. Evolution & Skew Semantics
 
 New versions may only:
-1. Add methods (new ordinals), structs, or enums; change doc comments.
+1. Add methods (new ordinals), structs, or enums.
 2. Append fields at the end of a param/result/struct list **only if** the field has a default (`0`, `false`, empty `string`/`bytes`/`array`, absent `option`, enum with `= 0`, or struct of defaults) **and** carries no capability at any depth (older decoders cannot account for skipped capability indices).
 3. Add non-zero enum variants (never add `= 0` to an existing enum that lacked one, or trailing-default omission breaks older decoders).
 
-Never rename, reorder, retype, change an ordinal/enum width/error type, or decrease `version` (`version` must increase on any non-doc change). Enforced by `silica-idlc check-compat <old> <new>` and `tools/check-protocols.sh`. Before M9, staged retirement (`--retire`) allows replacing a method with `reserved @N` and removing structs/enums; protocol files are never deleted.
+Never rename, reorder, retype, change an ordinal/enum width/error type, or decrease `version` (`version` must increase on any change). Enforced by `silica-idlc check-compat <old> <new>` and `tools/check-protocols.sh`. Before M9, staged retirement (`--retire`) allows replacing a method with `reserved @N` and removing structs/enums; protocol files are never deleted.
 
 **Asymmetric skew (security-first):**
 - **Replies:** unknown trailing fields are skipped; unknown enum values decode to `Unknown(raw)`; missing trailing fields take defaults.

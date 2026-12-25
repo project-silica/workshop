@@ -32,7 +32,7 @@ Exit codes: `0` clean exit / `Ok(())`, `1` `Err(())`, `2` invalid module or miss
 
 - **Rust (`wasm32-wasip2`):** `rustup target add wasm32-wasip2 && cargo build --release --target wasm32-wasip2`. Standard `std::fs`, `std::io`, `std::env`, and `std::time` compile directly to supported WASI 0.2 imports.
 - **C (`wasm32`):** Compile with `clang --target=wasm32 -O2 -fno-builtin -nostdlib -c hello.c -o hello.o` and link with `rust-lld -flavor wasm --no-entry --export-dynamic -o hello.wasm hello.o` (or WASI SDK for `wasm32-wasip2`).
-- **JavaScript and Python runtimes:** Runtimes compiled to WASI 0.2 components (such as QuickJS / ComponentizeJS or RustPython / componentize-wasm) execute inside the same sandboxed `wasi` host with scripts supplied read-only via `dirs=app:<grant>:r` and increased `pages=`/`memory_bits` as needed; networking stays denied unless `tcp=`/`dns=` are granted.
+- **Script runtimes:** An interpreter compiled to a WASI 0.2 component (such as QuickJS) executes inside the same sandboxed `wasi` host with scripts supplied read-only via `dirs=app:<grant>:r` and increased `pages=`/`memory_bits` as needed; networking stays denied unless `tcp=`/`dns=` are granted.
 
 ---
 
