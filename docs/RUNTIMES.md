@@ -67,6 +67,34 @@ changed, use a fresh workshop to reconstruct the pinned build. After
 qualifying new source revisions on their main branches, maintainers run
 `./tools/pin.sh --toolchain` to update only these four pins.
 
+### Starting programs from Rust `std`
+
+`std::process::Command` starts a program with what the command names and
+nothing else: no directory, no network, and no memory but its own.
+
+```rust
+use std::os::silica::process::{CommandExt, DirAccess, Image};
+
+let compiler = Image::open("/sdk/bin/rustc")?;
+let out = Command::new("rustc")
+    .image(&compiler, 31) // 2 GiB of this program's memory, back when it ends
+    .grant_dir("sdk", "/sdk", DirAccess::Run)
+    .grant_dir("work", "/work", DirAccess::ReadWrite)
+    .current_dir("/work")
+    .args(["--crate-type=lib", "lib.rs"])
+    .output()?;
+```
+
+The first name is where the child finds the directory (`/sdk`), the second
+where it is here. A child given a directory with `DirAccess::Run` can start the programs in it
+by name, as code written for other systems does; one given none cannot.
+`posix_spawn` and `waitpid` do the same for C. There is no `fork` or `exec`,
+and no signal reaches a program.
+
+`mmap` of a file maps the file service's own memory, which all who read the
+file share. A write by anyone is seen by everyone who mapped it. Writable
+shared mappings of files are refused.
+
 For minimal non-POSIX C programs without `mlibc`, `system/hosted/include/silica.h` (linked via `silica.o`) provides a compact capability-scoped C ABI. A program reaches only the directories, pipes, memory budget, and options its parent explicitly granted.
 
 ```c
