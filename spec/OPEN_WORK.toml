@@ -9,7 +9,7 @@ milestone = 3
 repo = "kernel"
 priority = "P1"
 owner_decision_needed = false
-summary = "CapMove and CapRevoke of Untypeds still stop every processor (Unmap, UnmapRange, Protect, messages, waits and deletions take the locks of those they concern)"
+summary = "What still stops every processor: revoking what other processors use, a fault answered on another processor, an interrupt whose waiter is on another (the line then follows it), and a timeout of a thread queued elsewhere. Moves, unmapping, protection, messages, waits and deletions take only the locks of those they concern. Nothing evens out processors that are all busy, and a program sees the machine's processors rather than those it may use"
 
 [[item]]
 id = "M3-06"
