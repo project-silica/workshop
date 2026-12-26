@@ -29,6 +29,7 @@ publishes = [
     "silica-audio",
     "silica-crypto",
     "silica-golden",
+    "silica-lease",
     "silica-native",
     "silica-net",
     "silica-pkg",
@@ -62,16 +63,22 @@ group = "products"
 commit = "2dac5f2cbf7dfdafa30901abe3b29e8455c37a9d"
 needs = ["idl", "kernel", "system", "mlibc", "toolchain"]
 publishes = ["media-ring"]
+modules = ["third_party/libvpx"]
 
 [repos.servo]
 group = "products"
 commit = "7ae5c8579bfc4e02a57a54a9ff9db1b5ec3d38f3"
 needs = ["idl", "kernel", "system", "mlibc", "media", "toolchain"]
 upstream = "https://github.com/servo/servo"
+base = "e6a7c8e2707a1598c257cdbfe6a2191ed138b5ec"
+taken = ["third_party"]
 owned = [
-    "components/media/backends/silica",
-    "components/fonts/platform/freetype/silica",
-    "silica-app.toml",
+    ".github/workflows/ci.yml",
+    "components/net/protocols/chrome.rs",
+    "components/script/dom/window/idledeadline.rs",
+    "components/script_bindings/webidls/RequestIdleCallback.webidl",
+    "patches",
+    "tools",
 ]
 
 [repos.toolchain]
@@ -83,57 +90,29 @@ needs = ["llvm-project", "mlibc", "rust"]
 group = "toolchain"
 commit = "ea5a7c2cc410a26a463311d6968e5773308a669e"
 upstream = "https://github.com/llvm/llvm-project"
-owned = ["silica", "README.silica.md", ".github/workflows/silica.yml"]
+base = "bd7951a39a64ff0079af1bdbe48711edb39b059f"
+owned = [
+    "llvm/test/CodeGen/AArch64/noreturn-csr-skip.ll",
+    "llvm/test/CodeGen/RISCV/noreturn-csr-skip.ll",
+    "llvm/test/CodeGen/X86/noreturn-csr-skip.ll",
+]
 
 [repos.mlibc]
 group = "toolchain"
 commit = "dce5abb20def88b9d8ac2287c41e7047aa618fb3"
-needs = ["idl", "kernel", "system"]
+needs = ["idl", "kernel", "system", "llvm-project"]
 publishes = ["libc"]
 upstream = "https://github.com/managarm/mlibc"
-owned = [
-    "sysdeps/silica",
-    "tools",
-    "tests/silica",
-    "tests/wrap.c",
-    "README.silica.md",
-    ".github/workflows/silica.yml",
-]
+base = "7c2a178142625cc9852e59a1a090468c61a62d3b"
+owned = ["scripts/headers", "tests/wrap.c", "tools"]
+taken = ["crates/libc", "third_party"]
 
 [repos.rust]
 group = "toolchain"
 commit = "2a10749e21c69ffd7f2f3dc09cdff3d0ebf84f04"
 needs = ["llvm-project"]
 upstream = "https://github.com/rust-lang/rust"
+base = "20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+taken = ["library/std/src/sys/process/portable.rs"]
 modules = ["library/backtrace", "src/tools/cargo"]
 links = ["src/llvm-project"]
-owned = [
-    "library/std/src/os/silica",
-    "library/std/src/sys/pal/silica",
-    "silica",
-    ".github/workflows/silica.yml",
-    "README.silica.md",
-    "compiler/rustc_data_structures/src/memmap_silica.rs",
-    "compiler/rustc_target/src/spec/base/silica.rs",
-    "compiler/rustc_target/src/spec/targets/aarch64_projectsilica_silica.rs",
-    "compiler/rustc_target/src/spec/targets/amd64_projectsilica_silica.rs",
-    "compiler/rustc_target/src/spec/targets/riscv64_projectsilica_silica.rs",
-    "library/proc_macro/src/bridge/silica.rs",
-    "library/std/src/sys/alloc/silica.rs",
-    "library/std/src/sys/args/silica.rs",
-    "library/std/src/sys/env/silica.rs",
-    "library/std/src/sys/fd/silica.rs",
-    "library/std/src/sys/fs/silica.rs",
-    "library/std/src/sys/io/error/silica.rs",
-    "library/std/src/sys/net/connection/silica.rs",
-    "library/std/src/sys/paths/silica.rs",
-    "library/std/src/sys/pipe/silica.rs",
-    "library/std/src/sys/process/silica.rs",
-    "library/std/src/sys/random/silica.rs",
-    "library/std/src/sys/stdio/silica.rs",
-    "library/std/src/sys/sync/futex/silica.rs",
-    "library/std/src/sys/thread/silica.rs",
-    "library/std/src/sys/thread_local/key/silica.rs",
-    "library/std/src/sys/time/silica.rs",
-    "library/std_detect/src/detect/os/silica.rs",
-]

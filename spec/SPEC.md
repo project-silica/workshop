@@ -78,7 +78,7 @@ Raising any ceiling requires explicit human approval and recorded measurement.
   - `devtools`, `idl` -> nothing
   - `kernel` -> `idl` only
   - `system` -> `idl`, `kernel/{libsys,silica-formats,silica-accel}` only; in its tests also `devtools` (`tests_with`: a dev-dependency, never in what ships)
-  - Products and ports -> the published crates of `idl`, `kernel` and `system`
+  - Products and ports -> the published crates of `idl`, `kernel` and `system`, and what `workspace.toml` lets them use of one another (`libc`, `media-ring`). They are handed a compiler for Silica (`SILICA_CARGO`) and call no other repository's scripts.
   - `silica-accel` (code for a processor's own instructions) is for programs: no other crate of `kernel` depends on it, so its `unsafe` is never in the kernel or the loader.
   - `os` -> any repo (host tools speak native protocols)
   - Nothing depends on `os` or `workshop`.
@@ -88,7 +88,7 @@ Raising any ceiling requires explicit human approval and recorded measurement.
   - *Kernel runtime:* none (0 external crates).
   - *Userspace (active or vetted):* `hashbrown`, `rustls`, `aws-lc-rs` (or `ring`), `wasmtime` (or `wasmi`), `ttf-parser`, `rustybuzz`, `wgpu`, `tiny-skia` (golden tests only).
   - *Host/Dev/Test/Build:* `arbitrary`, `libfuzzer-sys`, `loom`, `kani-verifier`, `proptest`, `criterion`, `r-efi`, `syn`, `quote`, `proc-macro2`, `cc`.
-- **No comments and no other interpreter in any repository** (`rules`: `devtools/src/rules.rs`; only vendored third-party text keeps its own). Tools are Rust, in `devtools` if every repository can use them and in `os/host-tools` if not. License: dual `MIT OR Apache-2.0`.
+- **No comments and no other interpreter in any repository** (`rules`: `devtools/src/rules.rs`; only vendored third-party text keeps its own). In a fork this holds for our files, which are those named for Silica and those `workspace.toml` lists as `owned`; a licence notice stays. A file that the upstream commit a fork stands on (`base`) does not have is ours, or is listed there as `taken` from somebody else. Tools are Rust, in `devtools` if every repository can use them and in `os/host-tools` if not. License: dual `MIT OR Apache-2.0`.
 
 ---
 
@@ -189,7 +189,7 @@ A guest test is a table in the `Cargo.toml` of the crate it is about (`[package.
 - **Size & fuzz:** `tools/size.sh` enforces §2 budgets; `tools/fuzz.sh` enforces `<crate>/fuzz/coverage-floor.tsv` (floors never decrease).
 
 ### 6.4 Hosted CI & Release Policy
-- **Hosted CI (`ci/.github/workflows/`, the `.github` repository):** `alone.yml` tests a repository that needs no guest in one job, with only what it needs (`dev test`). `pre-merge.yml` routes docs-only changes to a fast gate and otherwise runs `--fast` + `check-deps.sh`: for the changed repository in 5 shares, or for all of them in 7 when the workshop moves a pin. `nightly.yml` runs 4 parallel axes (`full-amd64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). Every job installs the published Silica toolchain that `workspace.toml` names by release and SHA-256.
+- **Hosted CI (`ci/.github/workflows/`, the `.github` repository):** `alone.yml` tests a repository that needs no guest, a product, port or fork too, in one job with only what it needs (`dev test`). `pre-merge.yml` routes docs-only changes to a fast gate and otherwise runs `--fast` + `check-deps.sh`: for the changed repository in 5 shares, or for all of them in 7 when the workshop moves a pin. `nightly.yml` runs 4 parallel axes (`full-amd64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). Every job installs the published Silica toolchain that `workspace.toml` names by release and SHA-256.
 - **What a change runs:** A `kernel` pull request that touches none of the kernel's published crates runs the kernel's own tests and a small set of system guests (`test.sh --smoke`: boot, driver recovery, hostile driver), in 2 shares. A change to a published crate, and every pin move, runs everything.
 - **Versioning & channels:** Platform API (`idl` + `libsys`) uses a monotonically increasing integer **API level**; OS releases use `YYYY.MM.patch` (`release/<version>` on `os`). Promote tested images without rebuilding: `nightly` (daily), `beta` (weekly after 72 h soak + zero perf regression), `stable` (every 6 weeks after 2 weeks clean in `beta`, upgrade/rollback verified, outside-dev trial complete, everything in §6.5 held).
 
