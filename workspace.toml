@@ -40,7 +40,7 @@ publishes = [
 
 [repos.os]
 group = "core"
-commit = "4327de2d606d94901192fb56e1f4477c32fe974d"
+commit = "7387c8aacf24555a4203a5ea87cdd7e7ca939ab2"
 needs = ["devtools", "idl", "kernel", "system", "toolchain", "gpu", "media", "servo"]
 
 [repos.".github"]
