@@ -39,7 +39,7 @@ the associated application.
 ## Documentation & Layout
 
 - [AGENTS.md](AGENTS.md) — Engineering workflow, autonomy contract, and commands.
-- [spec/SPEC.md](spec/SPEC.md) — Single authoritative OS specification (invariants, ceilings, architecture defaults, verification, milestones).
+- [spec/SPEC.md](spec/SPEC.md) — Single authoritative OS specification (invariants, ceilings, architecture defaults, verification, what a stable release holds).
 - [spec/IDL.md](spec/IDL.md) — IDL grammar, wire format, and Rust codegen.
 - [spec/UNSAFE_MODULES.md](spec/UNSAFE_MODULES.md) — Machine-parsed `unsafe` allowlist.
 - [spec/OPEN_WORK.toml](spec/OPEN_WORK.toml) — Active work backlog.
