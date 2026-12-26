@@ -52,20 +52,20 @@ needs = ["devtools", "os"]
 
 [repos.gpu]
 group = "products"
-commit = "e54c1c202f514a0ca7095d0f24fe86c4564fd7ab"
+commit = "268d9a83f06b966c37f274c97540f5b082b8c3b5"
 needs = ["idl", "kernel", "system", "mlibc", "toolchain"]
 interpreter = ["tools/build.sh", "README.md"]
 
 [repos.media]
 group = "products"
-commit = "f918f3a3189ec7db31ff8b3b0a6affa26134eab1"
+commit = "2dac5f2cbf7dfdafa30901abe3b29e8455c37a9d"
 needs = ["idl", "kernel", "system", "mlibc", "toolchain"]
 publishes = ["media-ring"]
 modules = ["third_party/libvpx"]
 
 [repos.servo]
 group = "products"
-commit = "a796ab224f9f929f8a6f91fa5f62f2f412ba55c3"
+commit = "7ae5c8579bfc4e02a57a54a9ff9db1b5ec3d38f3"
 needs = ["idl", "kernel", "system", "mlibc", "media", "toolchain"]
 upstream = "https://github.com/servo/servo"
 base = "e6a7c8e2707a1598c257cdbfe6a2191ed138b5ec"
@@ -86,7 +86,7 @@ needs = ["llvm-project", "mlibc", "rust"]
 
 [repos.llvm-project]
 group = "toolchain"
-commit = "b434d65e4f62769779eedbb1376b3d9685520fac"
+commit = "ea5a7c2cc410a26a463311d6968e5773308a669e"
 upstream = "https://github.com/llvm/llvm-project"
 base = "bd7951a39a64ff0079af1bdbe48711edb39b059f"
 owned = [
@@ -97,7 +97,7 @@ owned = [
 
 [repos.mlibc]
 group = "toolchain"
-commit = "744bac42d7e70a629bd0afca37c6b5ad27a1e8cb"
+commit = "dce5abb20def88b9d8ac2287c41e7047aa618fb3"
 needs = ["idl", "kernel", "system", "llvm-project"]
 publishes = ["libc"]
 upstream = "https://github.com/managarm/mlibc"
@@ -107,7 +107,7 @@ taken = ["crates/libc", "third_party"]
 
 [repos.rust]
 group = "toolchain"
-commit = "708eeb4dc49d3241564d87c095e30086d74684af"
+commit = "2a10749e21c69ffd7f2f3dc09cdff3d0ebf84f04"
 needs = ["llvm-project"]
 upstream = "https://github.com/rust-lang/rust"
 base = "20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
