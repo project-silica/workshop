@@ -58,6 +58,6 @@ Commits adding a syscall, protocol method, or trust boundary state: which guaran
 ## Commands & Gotchas
 
 - `./bootstrap.sh`, `./tools/init.sh`, `./tools/test.sh [--fast|--full|--deep|--guest NAME]`, `./tools/size.sh`, `./tools/check-docs.sh`, `./tools/bench.sh`, `./tools/fuzz.sh`, `./tools/boot.sh [--system]`, `./tools/pin.sh`, `./tools/gc.sh`, `./tools/landed.sh [--remote]`.
-- `workspace.toml` lists every repository with its pin, what it needs and what it publishes. `devtools`, `idl`, `kernel`, `system`, `os`, and `.github` are separate Git repos (`tools -> os/tools`). Commit in the owning repo.
+- `workspace.toml` lists every repository with its pin, what it needs and what it publishes. `devtools`, `idl`, `kernel`, `system`, `os`, and `.github` are separate Git repos (`tools -> os/tools`; `.github` is cloned at `ci/`). Commit in the owning repo.
 - `spec/` holds law and contracts only; history and measurements live in commit messages and `os/bench/*.tsv`.
 - Never write a comment: no `//`, `///`, `//!`, `/* */`, `#`, `SAFETY:` or doc attribute, in any language, and never move one into a document. Never add an interpreter or a script for one; new tools are Rust, in `devtools` if every repository can use them and in `os/host-tools` if not. The `rules` suite refuses all of it. Keep `target/` strictly for disposable build caches and temporary worktrees (each with its own `CARGO_TARGET_DIR`; `/tmp` is 8 GB RAM); every persistent component, port, or upstream fork lives in its own Git repository under `project-silica/`.
