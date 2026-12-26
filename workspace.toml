@@ -4,7 +4,7 @@ toolchain_sha256 = "7fe38fdea5055148f2f61cae33ddbc3eadb59b94d521bff8d9fa592821c5
 
 [repos.devtools]
 group = "core"
-commit = "d8d3261e69d0496352783d40df52d4b9909f84f4"
+commit = "2719f504991132060ee8c0579be3aa2d708c0f22"
 publishes = ["silica-devtools"]
 
 [repos.idl]
@@ -68,6 +68,8 @@ group = "products"
 commit = "a796ab224f9f929f8a6f91fa5f62f2f412ba55c3"
 needs = ["idl", "kernel", "system", "mlibc", "media", "toolchain"]
 upstream = "https://github.com/servo/servo"
+base = "e6a7c8e2707a1598c257cdbfe6a2191ed138b5ec"
+taken = ["third_party"]
 owned = [
     ".github/workflows/ci.yml",
     "components/net/protocols/chrome.rs",
@@ -84,21 +86,31 @@ needs = ["llvm-project", "mlibc", "rust"]
 
 [repos.llvm-project]
 group = "toolchain"
-commit = "498ae33b82582917d0622fd1ad05a6b53bc1d1b3"
+commit = "b434d65e4f62769779eedbb1376b3d9685520fac"
 upstream = "https://github.com/llvm/llvm-project"
+base = "bd7951a39a64ff0079af1bdbe48711edb39b059f"
+owned = [
+    "llvm/test/CodeGen/AArch64/noreturn-csr-skip.ll",
+    "llvm/test/CodeGen/RISCV/noreturn-csr-skip.ll",
+    "llvm/test/CodeGen/X86/noreturn-csr-skip.ll",
+]
 
 [repos.mlibc]
 group = "toolchain"
-commit = "0d78336fdbf8367c515cd1442cccd36cd994f921"
-needs = ["idl", "kernel", "system"]
+commit = "744bac42d7e70a629bd0afca37c6b5ad27a1e8cb"
+needs = ["idl", "kernel", "system", "llvm-project"]
 publishes = ["libc"]
 upstream = "https://github.com/managarm/mlibc"
-owned = ["tests/wrap.c", "tools"]
+base = "7c2a178142625cc9852e59a1a090468c61a62d3b"
+owned = ["scripts/headers", "tests/wrap.c", "tools"]
+taken = ["crates/libc", "third_party"]
 
 [repos.rust]
 group = "toolchain"
 commit = "708eeb4dc49d3241564d87c095e30086d74684af"
 needs = ["llvm-project"]
 upstream = "https://github.com/rust-lang/rust"
+base = "20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+taken = ["library/std/src/sys/process/portable.rs"]
 modules = ["library/backtrace", "src/tools/cargo"]
 links = ["src/llvm-project"]

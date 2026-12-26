@@ -28,6 +28,7 @@
 | servo | `third_party/` | Silica's part of crates whose interface is unsafe: `libc` calls (`backtrace`, `memmap2`, `mio`, `socket2`, `sys-locale`), descriptors a program starts with (`same-file`), futex words (`parking_lot_core`), shared memory as a slice (`ipc-channel`), EGL and window handles (`surfman`, `winit`, `raw-window-handle`), the runtime's clock (`zeitstempel`) |
 | mlibc | `sysdeps/silica/rust/src/` | The system calls of a C library: pointers and lengths a program passes, its address space, thread stacks and thread-local data, futex words, frames shared with a child |
 | mlibc | `tests/silica/` | Raw descriptors and C functions of the library under test |
+| mlibc | `scripts/headers/src/clang.rs` | A tool of this machine only, never in an image: calls into libclang, which reads the headers that are compared |
 | rust | `library/std/src/sys/`, `library/std_detect/src/detect/os/silica.rs`, `library/proc_macro/src/bridge/silica.rs` | `std` on the C library's functions (`__silica_sys_*`): descriptors, thread start, futex words, allocation, thread-local keys; the standard streams a procedural macro takes over |
 | rust | `compiler/rustc_data_structures/src/memmap_silica.rs` | A file of the compiler's mapped as a slice |
 

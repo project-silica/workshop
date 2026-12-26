@@ -88,7 +88,7 @@ Raising any ceiling requires explicit human approval and recorded measurement.
   - *Kernel runtime:* none (0 external crates).
   - *Userspace (active or vetted):* `hashbrown`, `rustls`, `aws-lc-rs` (or `ring`), `wasmtime` (or `wasmi`), `ttf-parser`, `rustybuzz`, `wgpu`, `tiny-skia` (golden tests only).
   - *Host/Dev/Test/Build:* `arbitrary`, `libfuzzer-sys`, `loom`, `kani-verifier`, `proptest`, `criterion`, `r-efi`, `syn`, `quote`, `proc-macro2`, `cc`.
-- **No comments and no other interpreter in any repository** (`rules`: `devtools/src/rules.rs`; only vendored third-party text keeps its own). In a fork this holds for our files, which are those named for Silica and those `workspace.toml` lists as `owned`; a licence notice stays. Tools are Rust, in `devtools` if every repository can use them and in `os/host-tools` if not. License: dual `MIT OR Apache-2.0`.
+- **No comments and no other interpreter in any repository** (`rules`: `devtools/src/rules.rs`; only vendored third-party text keeps its own). In a fork this holds for our files, which are those named for Silica and those `workspace.toml` lists as `owned`; a licence notice stays. A file that the upstream commit a fork stands on (`base`) does not have is ours, or is listed there as `taken` from somebody else. Tools are Rust, in `devtools` if every repository can use them and in `os/host-tools` if not. License: dual `MIT OR Apache-2.0`.
 
 ---
 
