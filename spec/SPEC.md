@@ -77,7 +77,7 @@ Raising any ceiling requires explicit human approval and recorded measurement.
 - **Dependency direction (`tools/check-deps.sh`; `workspace.toml` lists what each repository needs and which crates it publishes, and every other crate is private):**
   - `devtools`, `idl` -> nothing
   - `kernel` -> `idl` only
-  - `system` -> `idl`, `kernel/{libsys,silica-formats,silica-accel}` only
+  - `system` -> `idl`, `kernel/{libsys,silica-formats,silica-accel}` only; in its tests also `devtools` (`tests_with`: a dev-dependency, never in what ships)
   - Products and ports -> the published crates of `idl`, `kernel` and `system`
   - `silica-accel` (code for a processor's own instructions) is for programs: no other crate of `kernel` depends on it, so its `unsafe` is never in the kernel or the loader.
   - `os` -> any repo (host tools speak native protocols)
@@ -146,11 +146,13 @@ Everything in this section is open to autonomous iteration and optimization with
 A change is finished when the integrated image boots with it, a test exercises it through the real caller interface, failure paths explain what failed and why, and performance/size gates hold. Never loosen a test, fuzz floor, budget, or gate to pass.
 
 ### 6.1 Test Tiers & Evidence Cache (`tools/test.sh`)
-Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh`); passed units replay without re-running, failures are never cached. Timing-sensitive guest tests (`quiet` / `QUIET_SYSTEM`) run alone first.
+Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh`); passed units replay without re-running, failures are never cached. Timing-sensitive guest tests (`alone`, `quiet`, `QUIET_SYSTEM`) run alone first.
+
+A guest test is a table in the `Cargo.toml` of the crate it is about (`[package.metadata.silica.guest.NAME]`, `devtools/README.md`), and `os` holds the one runner (`tools/guests.sh`). It passes only if the guest says every declared line as often as declared and nothing undeclared: no other `TEST`, no `ERROR`, no `PANIC`, no crash. Tests not moved yet are functions in `os/tools/lib/tests.sh`; `test.sh` runs both.
 
 | Trigger | Command |
 | --- | --- |
-| Iterating on one path | `./tools/test.sh --guest NAME` or `cargo test -p <crate> <name>` |
+| Iterating on one path | `cargo test -p <crate> <name>`, `dev test --guest NAME`, or `dev test --guest` for the declared guest tests that what differs from the pins needs |
 | Before a pull request, in one repository | `dev test`: everything it must hold by itself, without a guest |
 | Before landing on `main` | `./tools/test.sh --fast` (lint, host & DST tests, amd64 builds, `arch_boundary`, fast amd64 guests, `unsafe`, `rules`, `docs`, `size`) |
 | Before `./tools/pin.sh` | `./tools/test.sh --full` (amd64 guest/boot matrix, amd64 builds, Miri, Loom, tool tests; `--only <axis>` runs `guests`, `aarch64`, `formal`, `miri`, `loom`, `kani`, `fuzz`, `bench`, or `tools` independently) |

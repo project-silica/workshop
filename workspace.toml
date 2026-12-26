@@ -1,4 +1,5 @@
 nightly = "nightly-2026-11-11"
+guests = "tools/guests.sh"
 toolchain = "bootstrap-1c7f14d1183f2e01e8bda10fc482e0f574950c87"
 toolchain_sha256 = "7fe38fdea5055148f2f61cae33ddbc3eadb59b94d521bff8d9fa592821c502b7"
 
@@ -22,7 +23,8 @@ apart = ["silica-accel"]
 [repos.system]
 group = "core"
 commit = "96d14aa231ff4f4c1b1b3db058e0befc2236c4b4"
-needs = ["idl", "kernel"]
+needs = ["devtools", "idl", "kernel"]
+tests_with = ["devtools"]
 publishes = [
     "silica-audio",
     "silica-crypto",
