@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   check:
-    uses: project-silica/.github/.github/workflows/pre-merge.yml@main
+    uses: project-silica/.github/.github/workflows/pre-merge.yml@read-kept-builds
     with:
       repo: workshop
       shards: "[1, 2, 3, 4, 5, 6, 7]"
