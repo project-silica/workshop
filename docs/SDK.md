@@ -48,7 +48,9 @@ silica-sdk sources silica        Silica's sources; there, `cargo build --release
                                  --manifest-path system/Cargo.toml -p virtio-rng` builds a driver
 ```
 
-A program started there may change the folder it is started in and nothing else of yours. Cargo and your own programs may use the network; compilers, build scripts and macros may not. What Cargo builds there is byte for byte what it builds on the workstation from the same sources.
+A program started there may change the folder it is started in and nothing else of yours. That folder is in `/projects`, or in `/downloads`, which is your Downloads. Cargo and your own programs may use the network; compilers, build scripts and macros may not. What Cargo builds there is byte for byte what it builds on the workstation from the same sources.
+
+A window has 4 GiB for all that runs in it. A program takes nearly all that is free and leaves up to 256 MiB for one in another tab, so two builds at a time need two windows. Cargo shares its part among the compilers that run together; the last crate, often the largest, is compiled alone with all of it.
 
 ---
 
