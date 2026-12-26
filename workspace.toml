@@ -4,7 +4,7 @@ toolchain_sha256 = "7fe38fdea5055148f2f61cae33ddbc3eadb59b94d521bff8d9fa592821c5
 
 [repos.devtools]
 group = "core"
-commit = "f162c8519171c4b4d0474ca8257f83898a3447fe"
+commit = "d8d3261e69d0496352783d40df52d4b9909f84f4"
 publishes = ["silica-devtools"]
 
 [repos.idl]
@@ -21,7 +21,7 @@ apart = ["silica-accel"]
 
 [repos.system]
 group = "core"
-commit = "96d14aa231ff4f4c1b1b3db058e0befc2236c4b4"
+commit = "04f76fe9c2b3c77d75e6fee17587cc1bca248b60"
 needs = ["idl", "kernel"]
 publishes = [
     "silica-audio",
@@ -41,31 +41,31 @@ publishes = [
 
 [repos.os]
 group = "core"
-commit = "7387c8aacf24555a4203a5ea87cdd7e7ca939ab2"
+commit = "d9ec93e884c800bb91b41f1b3f95f2a8222d9f00"
 needs = ["devtools", "idl", "kernel", "system", "toolchain", "gpu", "media", "servo"]
 
 [repos.".github"]
 group = "core"
 path = "ci"
-commit = "37eebbe00414914f5517731e99ab7e20ee705eae"
+commit = "d6b73a56374026ec10f922e90032db14132373c8"
 needs = ["devtools", "os"]
 
 [repos.gpu]
 group = "products"
-commit = "268d9a83f06b966c37f274c97540f5b082b8c3b5"
+commit = "e54c1c202f514a0ca7095d0f24fe86c4564fd7ab"
 needs = ["idl", "kernel", "system", "mlibc", "toolchain"]
 interpreter = ["tools/build.sh", "README.md"]
 
 [repos.media]
 group = "products"
-commit = "2dac5f2cbf7dfdafa30901abe3b29e8455c37a9d"
+commit = "f918f3a3189ec7db31ff8b3b0a6affa26134eab1"
 needs = ["idl", "kernel", "system", "mlibc", "toolchain"]
 publishes = ["media-ring"]
 modules = ["third_party/libvpx"]
 
 [repos.servo]
 group = "products"
-commit = "7ae5c8579bfc4e02a57a54a9ff9db1b5ec3d38f3"
+commit = "a796ab224f9f929f8a6f91fa5f62f2f412ba55c3"
 needs = ["idl", "kernel", "system", "mlibc", "media", "toolchain"]
 upstream = "https://github.com/servo/servo"
 owned = [
@@ -84,12 +84,12 @@ needs = ["llvm-project", "mlibc", "rust"]
 
 [repos.llvm-project]
 group = "toolchain"
-commit = "ea5a7c2cc410a26a463311d6968e5773308a669e"
+commit = "498ae33b82582917d0622fd1ad05a6b53bc1d1b3"
 upstream = "https://github.com/llvm/llvm-project"
 
 [repos.mlibc]
 group = "toolchain"
-commit = "dce5abb20def88b9d8ac2287c41e7047aa618fb3"
+commit = "0d78336fdbf8367c515cd1442cccd36cd994f921"
 needs = ["idl", "kernel", "system"]
 publishes = ["libc"]
 upstream = "https://github.com/managarm/mlibc"
@@ -97,7 +97,7 @@ owned = ["tests/wrap.c", "tools"]
 
 [repos.rust]
 group = "toolchain"
-commit = "2a10749e21c69ffd7f2f3dc09cdff3d0ebf84f04"
+commit = "708eeb4dc49d3241564d87c095e30086d74684af"
 needs = ["llvm-project"]
 upstream = "https://github.com/rust-lang/rust"
 modules = ["library/backtrace", "src/tools/cargo"]
