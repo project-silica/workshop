@@ -1,55 +1,83 @@
 [[item]]
-id = "M3-05"
-milestone = 3
+id = "stops-every-processor"
 repo = "kernel"
 priority = "P1"
 owner_decision_needed = false
 summary = "What still stops every processor: revoking what other processors use, a fault answered on another processor, an interrupt whose waiter is on another (the line then follows it), and a timeout of a thread queued elsewhere. Moves, unmapping, protection, messages, waits and deletions take only the locks of those they concern. Nothing evens out processors that are all busy, and a program sees the machine's processors rather than those it may use"
 
 [[item]]
-id = "M3-06"
-milestone = 3
+id = "event-driven-io"
 repo = "system"
 priority = "P1"
 owner_decision_needed = false
 summary = "Event-driven block/connect/accept (remove remaining clock polls) (LLC-aware placement via place_by_llc, direct devmgr IOMMU fault notifications via DMA_FAULTS, per-driver isolated SchedContexts on CPU 0, Prepared shared read-only ELF frames, and opt-in F_RING_EVENT_IDX / Interrupt::quiet landed)"
 
 [[item]]
-id = "M3-07"
-milestone = 3
+id = "longer-proofs"
 repo = "kernel"
 priority = "P2"
 owner_decision_needed = false
 summary = "Extend Kani/exhaustive proofs across full operation sequences; add harness NMI/swapgs/MC window tests (Miri host-machine RAM sizing, cfg(miri) loop bounds, and batched Miri runner landed: 5x speedup, 318 CPU-min fits 6h nightly budget)"
 
 [[item]]
-id = "M3-08"
-milestone = 3
+id = "hosted-nightly-failures"
 repo = "os"
 priority = "P2"
 owner_decision_needed = false
-summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM, remote silent connections outliving 14 s, remote: the session of a netd update not reset within 1 s of the new stack saying so, pre-merge on hosted runners twice on 2026-12-04); --fast --fresh budget closed at 48 s (< 60 s gate)"
+summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM, remote silent connections outliving 14 s, remote: the session of a netd update not reset within 1 s of the new stack saying so, pre-merge on hosted runners twice on 2026-12-04)"
 
 [[item]]
-id = "M5-09"
-milestone = 5
+id = "fsd-memory-on-demand"
 repo = "system"
 priority = "P2"
 owner_decision_needed = false
 summary = "fsd cache memory lent on demand instead of fixed memory=24 (16 MiB) start; profile fs_write4k_sync_p99 with --roofline toward hardware floor"
 
 [[item]]
-id = "M5-10"
-milestone = 5
+id = "removed-files-stay-open"
 repo = "system"
 priority = "P2"
 owner_decision_needed = false
 summary = "A removed file is gone at once for who has it open; who has it mapped keeps it only as far as fsd has room in memory. Keep its blocks until the last capability to it goes, and free them at the next mount after a crash"
 
 [[item]]
-id = "M8-01"
-milestone = 8
+id = "real-hardware-confinement"
 repo = "kernel"
 priority = "P3"
 owner_decision_needed = false
 summary = "Real-hardware confinement: multi-segment VT-d, CET/PAC/BTI, aarch64 sbsa-gwdt watchdog, riscv64 HAL; AMD-Vi with several units or IVMD memory, and SMMUv3 with RMR regions, are written from their specifications and have run on no machine (QEMU models neither)"
+
+[[item]]
+id = "fast-under-a-minute"
+repo = "os"
+priority = "P1"
+owner_decision_needed = false
+summary = "test.sh --fast takes 150 to 500 s on the reference host (2026-12-26), against 60 s in SPEC 6.5; most of it is guests, which move to the repositories that own them"
+
+[[item]]
+id = "real-machine-devices"
+repo = "system"
+priority = "P2"
+owner_decision_needed = false
+summary = "No code found for Wi-Fi, Bluetooth or USB storage; 100 suspend/resume cycles, a native GPU and the reference laptop and server are unproven (SPEC 6.5, real machines)"
+
+[[item]]
+id = "hypervisor"
+repo = "kernel"
+priority = "P2"
+owner_decision_needed = false
+summary = "Vcpu is an object type and nothing runs a guest with it (SPEC 6.5, virtualization)"
+
+[[item]]
+id = "release-artifacts"
+repo = "os"
+priority = "P2"
+owner_decision_needed = false
+summary = "No recovery installer and no SBOM; the independent security review and the outside developer's trial are not recorded (SPEC 6.5, release and apps)"
+
+[[item]]
+id = "quic-and-wireguard"
+repo = "system"
+priority = "P3"
+owner_decision_needed = false
+summary = "SPEC 5.3 names QUIC and WireGuard among netd's protocols; no code found for either"

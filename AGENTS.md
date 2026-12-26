@@ -18,8 +18,8 @@ You own its design and code: **decide, build, measure, land on `main`, and repor
 **Align with the human before:**
 1. Creating a new repository, forking/patching an upstream project, or adding a new compiler/libc target.
 2. Raising a size/bloat ceiling or adding an external runtime crate outside `spec/SPEC.md` §2/§4.
-3. Changing or retiring a published IDL interface after M9 / `stable`.
-4. Changing a security invariant, fuzz coverage floor, benchmark gate, or the user-facing scope of a milestone deliverable.
+3. Changing or retiring a published IDL interface after the first `stable` release.
+4. Changing a security invariant, fuzz coverage floor, benchmark gate, or what a stable release holds (`spec/SPEC.md` §6.5).
 
 ## The Six Moves (In Order)
 
@@ -35,7 +35,7 @@ Commits adding a syscall, protocol method, or trust boundary state: which guaran
 
 ## Documentation Map
 
-- [spec/SPEC.md](spec/SPEC.md) — **Single authoritative OS spec:** 12 invariants, hard ceilings, deleted legacy, ABI & crate allowlist, architecture defaults, verification/CI gates, and M0–M9 milestones.
+- [spec/SPEC.md](spec/SPEC.md) — **Single authoritative OS spec:** 12 invariants, hard ceilings, deleted legacy, ABI & crate allowlist, architecture defaults, verification/CI gates, and what a stable release holds.
 - [spec/IDL.md](spec/IDL.md) — Self-contained IDL grammar, wire format, evolution rules, transport contract, and Rust codegen.
 - [spec/UNSAFE_MODULES.md](spec/UNSAFE_MODULES.md) — Machine-parsed `unsafe` allowlist (`tools/test.sh`).
 - [spec/OPEN_WORK.toml](spec/OPEN_WORK.toml) — Machine-readable active work items.
