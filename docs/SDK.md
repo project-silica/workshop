@@ -34,6 +34,24 @@ Run `./tools/toolchain.sh --prebuilt` first to install the native compilers and 
 
 `sdk.sh build` uses the registered Silica target, the toolchain's freestanding `core`, `alloc` and `compiler_builtins`, and the workshop's vendored sources. `pack` takes release builds from the same `CARGO_TARGET_DIR` and checks the ELF machine and executable entry before signing. Use `--bin <path>` to supply a specific executable, including a debug build.
 
+### On a machine that runs Silica
+
+`./tools/native-sdk.sh --arch <arch>` builds the SDK for the machine itself: `rustc`, Cargo, Clang, LLD and `silica-sdk` as programs of Silica, their libraries, and Silica's own sources. It is one bundle, `silica-sdk`. `pkgmake bundle` signs it and `silica-remote install` installs it.
+
+Its application is the Workbench, a terminal with a folder for projects:
+
+```
+cargo new hello                  a Rust program with std
+clang++ -O2 main.cc -o main      a C++ program
+silica-sdk new notepad notepad   a GUI application, as above; `cargo build --release` builds it
+silica-sdk sources silica        Silica's sources; there, `cargo build --release
+                                 --manifest-path system/Cargo.toml -p virtio-rng` builds a driver
+```
+
+A program started there may change the folder it is started in and nothing else of yours. That folder is in `/projects`, or in `/downloads`, which is your Downloads. Cargo and your own programs may use the network; compilers, build scripts and macros may not. What Cargo builds there is byte for byte what it builds on the workstation from the same sources.
+
+A window has 4 GiB for all that runs in it. A program takes nearly all that is free and leaves up to 320 MiB for one in another tab, so two builds at a time need two windows. Cargo shares its part among the compilers that run together; the last crate, often the largest, is compiled alone with all of it.
+
 ---
 
 ## 2. Building Native GUI Applications (`silica-sdk` & `kit`)
@@ -262,7 +280,7 @@ caps = ["ui", "session:observe", "dir:notes:rw"]
 | `name` | Yes | 1..=48 printable ASCII (`0x20..=0x7E`), non-blank. |
 | `version` | Yes | 1..=16 ASCII graphic chars (`0x21..=0x7E`, no whitespace). |
 | `bin` | Yes | 1..=256 bytes, relative `/`-separated path inside the bundle passing `silica_fs::valid_name`. |
-| `memory_bits` | No | Integer in `20..=30` (1 MiB–1 GiB; default `24` = 16 MiB). Bounds the process's entire Untyped budget. |
+| `memory_bits` | No | Integer in `20..=36` (1 MiB–64 GiB; default `24` = 16 MiB). All the memory the process starts with; a machine with less memory gives a large one less. Only `system:pressure` lets it grow. |
 | `caps` | No | Up to `16` unique capabilities from the allowlist below (default `[]`). |
 
 ### Allowed Capabilities & Canonical Grant Slot Order (`Grants`)
@@ -275,13 +293,26 @@ Capabilities declared in `silica-app.toml` are placed at fixed offsets from `sil
 | `+1` | `session:observe` or `session:launch` | `silica.session.Manager` observation or observation plus launch | `session()` / `session_client()` |
 | `+2` | `audio:play` | `silica.audio.Mixer:play` | `audio()` / `audio_client()` |
 | `+3` | `net:dns` | `silica.net.Dns:lookup` | `dns()` / `dns_client()` |
-| `+4` | `net:tcp` | `silica.net.Tcp:connect` (outbound only) | `tcp()` / `tcp_client()` |
+| `+4` | `net:tcp`, `net:udp`, `net:loopback-listen` | `silica.net.Tcp:connect` (outbound), datagrams, listening on the loopback address | `tcp()` / `tcp_client()` |
 | `+5` | `bundle:ro` | `silica.fs.Directory` (read-only bundle root) | `bundle()` / `bundle_client()` |
 | `+6..=+10` | *(system bundles only)* | Home, volumes, devices, system, slots (signed `system.keys` bundles only) | `SLOT_HOME`..`SLOT_SLOTS` |
 | `+11` | `notify` | `silica.ui.Notifications:notify` | `notifications_client()` |
-| `+12` | `picker` | `silica.session.Picker:open+save` | `picker_client()` |
+| `+12` | `picker`, `screencast` | `silica.session.Picker:open+save`, and sharing a screen the user picks | `picker_client()` |
 | `+13` | single-instance delivery | `silica.app.Activation` server | `activation()` |
-| `+14 + i` | `dir:<name>:r\|rw` | `silica.fs.Directory` scoped to `/apps/<id>/<name>` | `dir(i)` / `dir_by_name(name)` / `dir_client*` |
+| `+14` | *(none)* | The program loader, held by the runtime | — |
+| `+15` | `fonts:ro` | `silica.fs.Directory` (system fonts, read-only) | `fonts()` / `fonts_client()` |
+| `+16` | `certs:ro` | `silica.fs.Directory` (TLS root certificates, read-only) | `certs()` / `certs_client()` |
+| `+17` | `audio:capture` | `silica.audio.Mixer:capture` | `audio_capture()` / `audio_capture_client()` |
+| `+18` | `camera:capture` | `silica.camera.Device` | `camera()` / `camera_client()` |
+| `+19` | `gpu:render` | `silica.gpu.Device` | `gpu()` / `gpu_client()` |
+| `+20` | `downloads:rw` | `silica.fs.Directory` (the user's downloads) | `SLOT_DOWNLOADS` |
+| `+21` | `system:pressure` | `silica.system.Pressure`: memory lent beyond `memory_bits`, and notice when it runs short | `grow_heap()` / `pressure_client()` |
+| `+22` | `power:observe`, `power:wakelock` | `silica.power.Manager` | `SLOT_POWER` |
+| `+23 + i` | `dir:<name>:r\|rw` | `silica.fs.Directory` scoped to `/apps/<id>/<name>` | `dir(i)` / `dir_by_name(name)` / `dir_client*` |
+
+An app with `system:pressure` starts with `memory_bits` and its heap grows by what the session lends it. `AppWindow` arranges that; a program without a window calls `Grants::grow_heap()` once.
+
+`PowerStatus` has no invented readings: with no sensor or battery, `source` is `unspecified`, `battery_pct` is `255` and `thermal_mc` is the smallest `i32`.
 
 Unknown or privileged capabilities (e.g. `machine`, `root`, `system:power`, `ui:shell`, `session:control`, `net:listen`, `bundle:rw`, or path-escaping `dir:../etc:rw`) are refused by name (`AppManifestError::ForbiddenCap`).
 
