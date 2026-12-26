@@ -49,8 +49,8 @@ Commits adding a syscall, protocol method, or trust boundary state: which guaran
 - **Benchmarks & Profiling:** run `./tools/bench.sh --only insns` first; use `./tools/profile.sh --roofline` (PMU IPC/cache/branch/TLB counters) and `./tools/bench.sh --compare [system:]A,B` on an idle host. Prefer fast seeded DST host harnesses (`cargo test`) over slow repeated QEMU boots.
 - **Start every session** with `./tools/landed.sh --remote`; land or clean up anything listed first.
 - **Branch & PR flow:**
-  1. One branch per piece of work, same name across every touched repo (`idl`, `kernel`, `system`, `os`, `.github`, workshop). Push with the first commit and open PRs (`gh pr create`).
-  2. Merge when `check / pre-merge` is green: `idl`, `kernel`, `system` first -> `tools/pin.sh` + `os` PR -> workshop PR.
+  1. One branch per piece of work, same name across every touched repo (`devtools`, `idl`, `kernel`, `system`, `os`, `.github`, workshop). Push with the first commit and open PRs (`gh pr create`).
+  2. Merge when `check / pre-merge` is green: `devtools`, `idl`, `kernel`, `system` first -> `tools/pin.sh` + `os` PR -> workshop PR.
   3. Delete local & remote branches and temporary worktrees as they merge.
   4. Work is finished only when `./tools/landed.sh --remote` prints `LANDED`.
 - **Commit messages:** state what was built, what changes for callers/operators, and end with `Ran: <commands>`.
@@ -58,6 +58,6 @@ Commits adding a syscall, protocol method, or trust boundary state: which guaran
 ## Commands & Gotchas
 
 - `./bootstrap.sh`, `./tools/init.sh`, `./tools/test.sh [--fast|--full|--deep|--guest NAME]`, `./tools/size.sh`, `./tools/check-docs.sh`, `./tools/bench.sh`, `./tools/fuzz.sh`, `./tools/boot.sh [--system]`, `./tools/pin.sh`, `./tools/gc.sh`, `./tools/landed.sh [--remote]`.
-- `idl`, `kernel`, `system`, `os`, and `.github` are separate Git repos (`tools -> os/tools`). Commit in the owning repo.
+- `workspace.toml` lists every repository with its pin, what it needs and what it publishes. `devtools`, `idl`, `kernel`, `system`, `os`, and `.github` are separate Git repos (`tools -> os/tools`). Commit in the owning repo.
 - `spec/` holds law and contracts only; history and measurements live in commit messages and `os/bench/*.tsv`.
-- Never write a comment: no `//`, `///`, `//!`, `/* */`, `#`, `SAFETY:` or doc attribute, in any language, and never move one into a document. Never add an interpreter or a script for one; new tools are Rust in `os/host-tools`. The `rules` suite refuses all of it. Keep `target/` strictly for disposable build caches and temporary worktrees (each with its own `CARGO_TARGET_DIR`; `/tmp` is 8 GB RAM); every persistent component, port, or upstream fork lives in its own Git repository under `project-silica/`.
+- Never write a comment: no `//`, `///`, `//!`, `/* */`, `#`, `SAFETY:` or doc attribute, in any language, and never move one into a document. Never add an interpreter or a script for one; new tools are Rust, in `devtools` if every repository can use them and in `os/host-tools` if not. The `rules` suite refuses all of it. Keep `target/` strictly for disposable build caches and temporary worktrees (each with its own `CARGO_TARGET_DIR`; `/tmp` is 8 GB RAM); every persistent component, port, or upstream fork lives in its own Git repository under `project-silica/`.

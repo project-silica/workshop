@@ -73,21 +73,22 @@ Raising any ceiling requires explicit human approval and recorded measurement.
 
 ## 4. Repository DAG, Unsafe & Crate Allowlist
 
-- **Separate Git repos:** `.github`, `idl`, `kernel`, `system`, `os`, `workshop` (spec + `bootstrap.pins`), plus dedicated `project-silica/<name>` repositories for ported/forked userland projects (such as Servo or a self-hosting toolchain) shipped as signed `pkgstore` bundles.
-- **Dependency direction (`tools/check-deps.sh`):**
-  - `idl` -> nothing
+- **Separate Git repos:** `.github`, `idl`, `kernel`, `system`, `os`, `devtools`, `workshop` (spec + `workspace.toml`), plus dedicated `project-silica/<name>` repositories for ported/forked userland projects (such as Servo or a self-hosting toolchain) shipped as signed `pkgstore` bundles.
+- **Dependency direction (`tools/check-deps.sh`; `workspace.toml` lists what each repository needs and which crates it publishes, and every other crate is private):**
+  - `devtools`, `idl` -> nothing
   - `kernel` -> `idl` only
-  - `system` (and future component repos) -> `idl`, `kernel/{libsys,silica-formats,silica-accel}` only
+  - `system` -> `idl`, `kernel/{libsys,silica-formats,silica-accel}` only
+  - Products and ports -> the published crates of `idl`, `kernel` and `system`
   - `silica-accel` (code for a processor's own instructions) is for programs: no other crate of `kernel` depends on it, so its `unsafe` is never in the kernel or the loader.
   - `os` -> any repo (host tools speak native protocols)
   - Nothing depends on `os` or `workshop`.
 - **`unsafe`:** forbidden everywhere outside `spec/UNSAFE_MODULES.md`; every `unsafe` block states its invariant at the call site. `no_std` + zero external runtime crates in `kernel` and `idl/rt`.
-- **Compiler:** the latest stable Rust release, the same in every repository's `rust-toolchain.toml` and in Silica's own fork, which builds everything that ships. No unstable feature or option in Silica's code. The one nightly, in `os/manifest.toml`, is for what exists nowhere else: Miri and the sanitizers of fuzzing.
+- **Compiler:** the latest stable Rust release, the same in every repository's `rust-toolchain.toml` and in Silica's own fork, which builds everything that ships. No unstable feature or option in Silica's code. The one nightly, in `workspace.toml`, is for what exists nowhere else: Miri and the sanitizers of fuzzing.
 - **Vendored external crate allowlist (MIT/Apache-2.0 compatible; adding one requires human approval + size record):**
   - *Kernel runtime:* none (0 external crates).
   - *Userspace (active or vetted for M5–M8):* `hashbrown`, `rustls`, `aws-lc-rs` (or `ring`), `wasmtime` (or `wasmi`), `ttf-parser`, `rustybuzz`, `wgpu` (M8), `tiny-skia` (golden tests only).
   - *Host/Dev/Test/Build:* `arbitrary`, `libfuzzer-sys`, `loom`, `kani-verifier`, `proptest`, `criterion`, `r-efi`, `syn`, `quote`, `proc-macro2`, `cc`.
-- **No comments and no other interpreter in any repository** (`rules`: `os/host-tools/src/rules.rs`; only vendored third-party text keeps its own). Tools are Rust in `os/host-tools`. License: dual `MIT OR Apache-2.0`.
+- **No comments and no other interpreter in any repository** (`rules`: `devtools/src/rules.rs`; only vendored third-party text keeps its own). Tools are Rust, in `devtools` if every repository can use them and in `os/host-tools` if not. License: dual `MIT OR Apache-2.0`.
 
 ---
 
@@ -185,7 +186,7 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 - **Size & fuzz:** `tools/size.sh` enforces §2 budgets; `tools/fuzz.sh` enforces `<crate>/fuzz/coverage-floor.tsv` (floors never decrease).
 
 ### 6.4 Hosted CI & Release Policy
-- **Hosted CI (`.github/.github/workflows/`):** `pre-merge.yml` routes docs-only changes to a fast gate and otherwise runs 4 sharded `--fast` jobs + `check-deps.sh`; `nightly.yml` runs 4 parallel axes (`full-amd64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). Every job installs the published Silica toolchain that `os/manifest.toml` names by release and SHA-256.
+- **Hosted CI (`.github/.github/workflows/`):** `pre-merge.yml` routes docs-only changes to a fast gate and otherwise runs 4 sharded `--fast` jobs + `check-deps.sh`; `nightly.yml` runs 4 parallel axes (`full-amd64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). Every job installs the published Silica toolchain that `workspace.toml` names by release and SHA-256.
 - **Versioning & channels:** Platform API (`idl` + `libsys`) uses a monotonically increasing integer **API level**; OS releases use `YYYY.MM.patch` (`release/<version>` on `os`). Promote tested images without rebuilding: `nightly` (daily from M4), `beta` (weekly after 72 h soak + zero perf regression from M6), `stable` (every 6 weeks after 2 weeks clean in `beta`, upgrade/rollback verified, outside-dev trial complete, no earlier than M9).
 
 ---

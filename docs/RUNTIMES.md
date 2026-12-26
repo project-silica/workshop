@@ -45,7 +45,7 @@ freestanding Rust core for `riscv64-projectsilica-silica`. The compiler is
 the latest stable Rust release and accepts no unstable options.
 
 On an AMD64 Linux host, `./tools/toolchain.sh --prebuilt` downloads the
-toolchain `os/manifest.toml` names, checks its SHA-256 and installs it. The
+toolchain `workspace.toml` names, checks its SHA-256 and installs it. The
 `toolchain` repository's workflow built it from the pinned sources.
 
 To build it yourself, start from a fresh workshop. Allow network access for
@@ -54,18 +54,18 @@ compiler on the host.
 
 ```sh
 ./bootstrap.sh --toolchain
-./tools/pin.sh --toolchain --check
+./tools/pin.sh --group toolchain --check
 ./tools/toolchain.sh --arch all
 ./tools/init.sh
 ./tools/test.sh --arch all --guest hosted --guest toolchain --fresh
 ```
 
-The four source revisions come from `bootstrap.pins`. Rust's gitlinks
+The four source revisions come from `workspace.toml`. Rust's gitlinks
 select Cargo and backtrace and must agree with the separate LLVM checkout.
 Existing checkouts stay in place. If a revision differs or files have
 changed, use a fresh workshop to reconstruct the pinned build. After
 qualifying new source revisions on their main branches, maintainers run
-`./tools/pin.sh --toolchain` to update only these four pins.
+`./tools/pin.sh --group toolchain` to update only these four pins.
 
 ### Starting programs from Rust `std`
 
