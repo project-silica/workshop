@@ -4,7 +4,7 @@ toolchain_sha256 = "7fe38fdea5055148f2f61cae33ddbc3eadb59b94d521bff8d9fa592821c5
 
 [repos.devtools]
 group = "core"
-commit = "29c9e3d37e2c0f35441e878b155e6873118211fa"
+commit = "a10f2465c00a85ccca81dc60c4f2d616454db1a2"
 publishes = ["silica-devtools"]
 
 [repos.idl]
@@ -14,14 +14,14 @@ publishes = ["silica-idl-rt", "silica-interfaces", "silica-idlc"]
 
 [repos.kernel]
 group = "core"
-commit = "3b6ff62b01a7c91bd06e30e84cfe8a52818aa92d"
+commit = "c3da63612443ab6c82bfc72c90367b42d0e54948"
 needs = ["idl"]
 publishes = ["libsys", "silica-formats", "silica-accel"]
 apart = ["silica-accel"]
 
 [repos.system]
 group = "core"
-commit = "af69a31226eb54c4693dc6d4e763d55ccc91bd2a"
+commit = "9fc042143e9c81c0b5333e7cf8653c6e92f87c76"
 needs = ["idl", "kernel"]
 publishes = [
     "silica-audio",
@@ -40,12 +40,12 @@ publishes = [
 
 [repos.os]
 group = "core"
-commit = "879863873c0640feed57bdb9142f5f3d768237fa"
+commit = "7580b06f5d3ff0efa478e450ca8951a781900d94"
 needs = ["devtools", "idl", "kernel", "system", "toolchain", "gpu", "media", "servo"]
 
 [repos.".github"]
 group = "core"
-commit = "394abf06537bf1e46ee9f24e380ccbb332497bdd"
+commit = "52714f9b9e56b4bf7e22b2a6983fcaafb24106da"
 needs = ["devtools", "os"]
 
 [repos.gpu]
@@ -73,7 +73,7 @@ owned = [
 
 [repos.toolchain]
 group = "toolchain"
-commit = "c22fb4eaec3ba989dcfe1e6a9797a4384e29bf92"
+commit = "73629482d700bfe51c81b5d92a87313aa7d1eca9"
 needs = ["llvm-project", "mlibc", "rust"]
 
 [repos.llvm-project]

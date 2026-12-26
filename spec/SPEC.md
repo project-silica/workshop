@@ -151,6 +151,7 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 | Trigger | Command |
 | --- | --- |
 | Iterating on one path | `./tools/test.sh --guest NAME` or `cargo test -p <crate> <name>` |
+| Before a pull request, in one repository | `dev test`: everything it must hold by itself, without a guest |
 | Before landing on `main` | `./tools/test.sh --fast` (lint, host & DST tests, amd64 builds, `arch_boundary`, fast amd64 guests, `unsafe`, `rules`, `docs`, `size`) |
 | Before `./tools/pin.sh` | `./tools/test.sh --full` (amd64 guest/boot matrix, amd64 builds, Miri, Loom, tool tests; `--only <axis>` runs `guests`, `aarch64`, `formal`, `miri`, `loom`, `kani`, `fuzz`, `bench`, or `tools` independently) |
 | After touching any parser/boundary | `./tools/fuzz.sh --repo <repo>` (10 min/target clean; coverage floors never drop) |
@@ -166,7 +167,7 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 | Kernel objects, caps, IPC | Step-by-step reference model (`tests/model.rs`); Kani proofs (`proofs.rs`); exhaustive revoke (`exhaustive.rs`); rights-attack suite (`tests/hostile.rs`) |
 | Scheduler & SMP | Deterministic host simulation (`tests/sched.rs`); Loom concurrency models (`tests/loom_models.rs`) |
 | Memory & syscalls | Model tests + Miri; syscall grammar fuzzer (`kernel-core/fuzz`, balanced Untyped, zero cap leaks) |
-| IDL protocols | Normative wire vectors (`spec/IDL.md` §3.1), round-trip/skew/move tests, `check-protocols.sh`, libFuzzer on decoders |
+| IDL protocols | Normative wire vectors (`spec/IDL.md` §3.1), round-trip/skew/move tests, `dev check-protocols`, libFuzzer on decoders |
 | Drivers & confinement | QEMU models, `harness`-only fault injection (`devmgr.inject=`), hostile driver (`virtio-rogue`), kill-under-load recovery (`<= 250 ms`), register trace + hardware-limit benchmark (real hardware M8) |
 | Networking & storage | Linux tap interop + hostile peers (`interop`), RFC vectors, parser fuzzers, GPT/CoW crash-cut tests (M5) |
 | Production hygiene | `server_image` boots production image (no `harness`) with every test hook word on cmdline and fails if any is present or obeyed |
@@ -186,7 +187,7 @@ Every check is keyed by its inputs in `target/evidence/` (`tools/lib/evidence.sh
 - **Size & fuzz:** `tools/size.sh` enforces §2 budgets; `tools/fuzz.sh` enforces `<crate>/fuzz/coverage-floor.tsv` (floors never decrease).
 
 ### 6.4 Hosted CI & Release Policy
-- **Hosted CI (`.github/.github/workflows/`):** `pre-merge.yml` routes docs-only changes to a fast gate and otherwise runs 4 sharded `--fast` jobs + `check-deps.sh`; `nightly.yml` runs 4 parallel axes (`full-amd64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). Every job installs the published Silica toolchain that `workspace.toml` names by release and SHA-256.
+- **Hosted CI (`.github/.github/workflows/`):** `alone.yml` tests a repository that needs no guest in one job, with only what it needs (`dev test`). `pre-merge.yml` routes docs-only changes to a fast gate and otherwise runs `--fast` in 5 shares + `check-deps.sh`, for the changed repository; `nightly.yml` runs 4 parallel axes (`full-amd64`, `formal` [Miri+Loom+Kani], per-repo `fuzz` matrix, `bench-insns`). Every job installs the published Silica toolchain that `workspace.toml` names by release and SHA-256.
 - **Versioning & channels:** Platform API (`idl` + `libsys`) uses a monotonically increasing integer **API level**; OS releases use `YYYY.MM.patch` (`release/<version>` on `os`). Promote tested images without rebuilding: `nightly` (daily from M4), `beta` (weekly after 72 h soak + zero perf regression from M6), `stable` (every 6 weeks after 2 weeks clean in `beta`, upgrade/rollback verified, outside-dev trial complete, no earlier than M9).
 
 ---

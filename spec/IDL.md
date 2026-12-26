@@ -88,7 +88,7 @@ New versions may only:
 2. Append fields at the end of a param/result/struct list **only if** the field has a default (`0`, `false`, empty `string`/`bytes`/`array`, absent `option`, enum with `= 0`, or struct of defaults) **and** carries no capability at any depth (older decoders cannot account for skipped capability indices).
 3. Add non-zero enum variants (never add `= 0` to an existing enum that lacked one, or trailing-default omission breaks older decoders).
 
-Never rename, reorder, retype, change an ordinal/enum width/error type, or decrease `version` (`version` must increase on any change). Enforced by `silica-idlc check-compat <old> <new>` and `tools/check-protocols.sh`. Before M9, staged retirement (`--retire`) allows replacing a method with `reserved @N` and removing structs/enums; protocol files are never deleted.
+Never rename, reorder, retype, change an ordinal/enum width/error type, or decrease `version` (`version` must increase on any change). Enforced by `silica-idlc check-compat <old> <new>` and `dev check-protocols`. Before M9, staged retirement (`--retire`) allows replacing a method with `reserved @N` and removing structs/enums; protocol files are never deleted.
 
 **Asymmetric skew (security-first):**
 - **Replies:** unknown trailing fields are skipped; unknown enum values decode to `Unknown(raw)`; missing trailing fields take defaults.
