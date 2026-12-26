@@ -2,7 +2,7 @@
 /idl/
 /kernel/
 /os/
-/.github/
+/ci/
 /system/
 /mlibc/
 /rust/

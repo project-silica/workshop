@@ -1,0 +1,12 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    uses: project-silica/.github/.github/workflows/pre-merge.yml@main
+    with:
+      repo: workshop

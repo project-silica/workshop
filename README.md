@@ -45,5 +45,5 @@ the associated application.
 - [spec/OPEN_WORK.toml](spec/OPEN_WORK.toml) — Active work backlog.
 - [Porting toolkits](docs/PORTING_TOOLKITS.md) includes a complete Surface adapter and a build from the printed source.
 - [docs/SDK.md](docs/SDK.md) & [docs/RUNTIMES.md](docs/RUNTIMES.md) — Application SDK, WASI 0.2, and capability-scoped C ABI guides.
-- Sub-repositories, listed and pinned in `workspace.toml`: `devtools/`, `idl/`, `kernel/`, `system/`, `os/` (`tools -> os/tools`), and `.github/`. Each has its own `README.md`.
+- Sub-repositories, listed and pinned in `workspace.toml`: `devtools/`, `idl/`, `kernel/`, `system/`, `os/` (`tools -> os/tools`), and `ci/`, which holds the `.github` repository. Each has its own `README.md`.
 - `./bootstrap.sh --toolchain` also checks out the pinned `toolchain/`, `llvm-project/`, `mlibc/` and `rust/` sources.
