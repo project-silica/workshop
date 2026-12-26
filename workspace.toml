@@ -4,7 +4,7 @@ toolchain_sha256 = "7fe38fdea5055148f2f61cae33ddbc3eadb59b94d521bff8d9fa592821c5
 
 [repos.devtools]
 group = "core"
-commit = "3f5f0046e4a961444e912756652fa03551a8d340"
+commit = "e40b5aaa058efd552a61ccdca6e95af9b86a3308"
 publishes = ["silica-devtools"]
 
 [repos.idl]
@@ -52,20 +52,20 @@ needs = ["devtools", "os"]
 
 [repos.gpu]
 group = "products"
-commit = "268d9a83f06b966c37f274c97540f5b082b8c3b5"
+commit = "98793c71b59d38b92e6c031b6a725d82f706a084"
 needs = ["idl", "kernel", "system", "mlibc", "toolchain"]
 interpreter = ["tools/build.sh", "README.md"]
 
 [repos.media]
 group = "products"
-commit = "2dac5f2cbf7dfdafa30901abe3b29e8455c37a9d"
+commit = "8cba70c2575e895fc775b31bf181a22985840be1"
 needs = ["idl", "kernel", "system", "mlibc", "toolchain"]
 publishes = ["media-ring"]
 modules = ["third_party/libvpx"]
 
 [repos.servo]
 group = "products"
-commit = "7ae5c8579bfc4e02a57a54a9ff9db1b5ec3d38f3"
+commit = "e5834b1cd353e579473add89f4525d0cde56ffdf"
 needs = ["idl", "kernel", "system", "mlibc", "media", "toolchain"]
 upstream = "https://github.com/servo/servo"
 base = "e6a7c8e2707a1598c257cdbfe6a2191ed138b5ec"
@@ -86,7 +86,7 @@ needs = ["llvm-project", "mlibc", "rust"]
 
 [repos.llvm-project]
 group = "toolchain"
-commit = "ea5a7c2cc410a26a463311d6968e5773308a669e"
+commit = "48e3c415cbfe289bfdb4c073c560f0af7a8d9984"
 upstream = "https://github.com/llvm/llvm-project"
 base = "bd7951a39a64ff0079af1bdbe48711edb39b059f"
 owned = [
@@ -97,7 +97,7 @@ owned = [
 
 [repos.mlibc]
 group = "toolchain"
-commit = "dce5abb20def88b9d8ac2287c41e7047aa618fb3"
+commit = "7ba9e52b5e13c5675431f1a0000f78cefa5b6833"
 needs = ["idl", "kernel", "system", "llvm-project"]
 publishes = ["libc"]
 upstream = "https://github.com/managarm/mlibc"
@@ -107,7 +107,7 @@ taken = ["crates/libc", "third_party"]
 
 [repos.rust]
 group = "toolchain"
-commit = "2a10749e21c69ffd7f2f3dc09cdff3d0ebf84f04"
+commit = "8ae2b332c82351f299ac2f33b9f85e8e9bf3cf77"
 needs = ["llvm-project"]
 upstream = "https://github.com/rust-lang/rust"
 base = "20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
