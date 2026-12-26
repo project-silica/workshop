@@ -27,6 +27,14 @@ owner_decision_needed = false
 summary = "Investigate hosted nightly failures (ELF fuzzer seeds, http_load_e1000e, interop, idle without KVM, remote silent connections outliving 14 s, remote: the session of a netd update not reset within 1 s of the new stack saying so, pre-merge on hosted runners twice on 2026-12-04)"
 
 [[item]]
+id = "media-codec-crates"
+repo = "media"
+priority = "P1"
+owner_decision_needed = true
+crates = ["audiopus_sys", "libc", "openh264", "rav1d", "symphonia", "symphonia-core", "symphonia-opus"]
+summary = "media decodes and encodes with crates SPEC section 4 does not list. Add them to the userspace list with their size, or say which must go"
+
+[[item]]
 id = "fsd-memory-on-demand"
 repo = "system"
 priority = "P2"

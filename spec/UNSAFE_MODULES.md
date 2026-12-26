@@ -22,5 +22,14 @@
 | system | `drivers/framework/src/` | Device registers and DMA memory as `Mmio`; drivers go through those accessors |
 | system | `rt/fuzz/fuzz_targets/`, `drivers/framework/fuzz/fuzz_targets/`, `drivers/nvme/fuzz/fuzz_targets/`, `drivers/e1000e/fuzz/fuzz_targets/`, `devmgr/fuzz/fuzz_targets/` | Host memory standing in for registers and shared memory a hostile device or peer writes |
 | os | `fdpass/src/` | A host tool only, never in an image: `sendmsg` with `SCM_RIGHTS`, for which stable Rust has no function |
+| gpu | `crates/silica-gpu-ipc/src/` | The C functions Mesa's driver calls: pointers and lengths it passes, mapped device memory it is given |
+| media | `crates/libopus-silica/src/`, `crates/libvpx-silica/src/`, `crates/media-core/src/av1.rs` | Calls into libopus, libvpx and rav1d's C interface; the planes of a decoded picture, which the library owns, as slices |
+| media | `crates/media-decoder/src/fault.rs` | The crash `media-check` asks a decoder for, in a build with `fault-hook` only |
+| servo | `third_party/` | Silica's part of crates whose interface is unsafe: `libc` calls (`backtrace`, `memmap2`, `mio`, `socket2`, `sys-locale`), descriptors a program starts with (`same-file`), futex words (`parking_lot_core`), shared memory as a slice (`ipc-channel`), EGL and window handles (`surfman`, `winit`, `raw-window-handle`), the runtime's clock (`zeitstempel`) |
+| mlibc | `sysdeps/silica/rust/src/` | The system calls of a C library: pointers and lengths a program passes, its address space, thread stacks and thread-local data, futex words, frames shared with a child |
+| mlibc | `tests/silica/` | Raw descriptors and C functions of the library under test |
+| mlibc | `scripts/headers/src/clang.rs` | A tool of this machine only, never in an image: calls into libclang, which reads the headers that are compared |
+| rust | `library/std/src/sys/`, `library/std_detect/src/detect/os/silica.rs`, `library/proc_macro/src/bridge/silica.rs` | `std` on the C library's functions (`__silica_sys_*`): descriptors, thread start, futex words, allocation, thread-local keys; the standard streams a procedural macro takes over |
+| rust | `compiler/rustc_data_structures/src/memmap_silica.rs` | A file of the compiler's mapped as a slice |
 
-Programs reach their own and lent memory through `silica_rt::mem` (`Memory::shared`, `SharedMemory`, `Lent`, `peer`) without `unsafe`.
+Programs reach their own and lent memory through `silica_rt::mem` (`Memory::shared`, `SharedMemory`, `Lent`, `peer`), or with `std` through `region()` of `silica_native`'s, without `unsafe`.
