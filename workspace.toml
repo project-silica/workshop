@@ -1,10 +1,11 @@
 nightly = "nightly-2026-11-11"
+guests = "tools/guests.sh"
 toolchain = "bootstrap-1c7f14d1183f2e01e8bda10fc482e0f574950c87"
 toolchain_sha256 = "7fe38fdea5055148f2f61cae33ddbc3eadb59b94d521bff8d9fa592821c502b7"
 
 [repos.devtools]
 group = "core"
-commit = "e40b5aaa058efd552a61ccdca6e95af9b86a3308"
+commit = "d92f497e7df05e7ea1c9191f60244e6858128b6b"
 publishes = ["silica-devtools"]
 
 [repos.idl]
@@ -21,8 +22,9 @@ apart = ["silica-accel"]
 
 [repos.system]
 group = "core"
-commit = "dea82d5cbeec23268dcce6819a1b19b796074663"
-needs = ["idl", "kernel"]
+commit = "9ee4bb436f329134c632d58e67458805edecee2b"
+needs = ["devtools", "idl", "kernel"]
+tests_with = ["devtools"]
 publishes = [
     "silica-audio",
     "silica-crypto",
@@ -41,7 +43,7 @@ publishes = [
 
 [repos.os]
 group = "core"
-commit = "cb5dd7d0534b8aab133ebf0f9796905cf7173edb"
+commit = "39bb9c496c57138451bc6025cbd6df810f9059d5"
 needs = ["devtools", "idl", "kernel", "system", "toolchain", "gpu", "media", "servo"]
 
 [repos.".github"]
