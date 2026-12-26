@@ -14,7 +14,7 @@ publishes = ["silica-idl-rt", "silica-interfaces", "silica-idlc"]
 
 [repos.kernel]
 group = "core"
-commit = "c3da63612443ab6c82bfc72c90367b42d0e54948"
+commit = "ab95ea2f604d0f5bf93221b2bb9d769399cff787"
 needs = ["idl"]
 publishes = ["libsys", "silica-formats", "silica-accel"]
 apart = ["silica-accel"]
