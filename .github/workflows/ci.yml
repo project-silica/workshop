@@ -10,3 +10,4 @@ jobs:
     uses: project-silica/.github/.github/workflows/pre-merge.yml@main
     with:
       repo: workshop
+      shards: "[1, 2, 3, 4, 5, 6, 7]"

@@ -46,7 +46,7 @@ needs = ["devtools", "idl", "kernel", "system", "toolchain", "gpu", "media", "se
 [repos.".github"]
 group = "core"
 path = "ci"
-commit = "8ebb5bdf6fd6a716222ae403f7d8421135b6e6d6"
+commit = "0c782dadb6f0e2b61f556f03c6e94cac56327eee"
 needs = ["devtools", "os"]
 
 [repos.gpu]
