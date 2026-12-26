@@ -1,15 +1,9 @@
+/devtools/
 /idl/
 /kernel/
 /os/
 /.github/
 /system/
-/drivers/
-/storage/
-/network/
-/sdk/
-/graphics/
-/desktop/
-/packages/
 /mlibc/
 /rust/
 /llvm-project/

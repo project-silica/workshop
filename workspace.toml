@@ -1,0 +1,136 @@
+nightly = "nightly-2026-11-11"
+toolchain = "bootstrap-1c7f14d1183f2e01e8bda10fc482e0f574950c87"
+toolchain_sha256 = "7fe38fdea5055148f2f61cae33ddbc3eadb59b94d521bff8d9fa592821c502b7"
+
+[repos.devtools]
+group = "core"
+commit = "29c9e3d37e2c0f35441e878b155e6873118211fa"
+publishes = ["silica-devtools"]
+
+[repos.idl]
+group = "core"
+commit = "17fb2a71c9030f0b65a4eea2bb711f7f57f68779"
+publishes = ["silica-idl-rt", "silica-interfaces", "silica-idlc"]
+
+[repos.kernel]
+group = "core"
+commit = "3b6ff62b01a7c91bd06e30e84cfe8a52818aa92d"
+needs = ["idl"]
+publishes = ["libsys", "silica-formats", "silica-accel"]
+apart = ["silica-accel"]
+
+[repos.system]
+group = "core"
+commit = "af69a31226eb54c4693dc6d4e763d55ccc91bd2a"
+needs = ["idl", "kernel"]
+publishes = [
+    "silica-audio",
+    "silica-crypto",
+    "silica-golden",
+    "silica-native",
+    "silica-net",
+    "silica-pkg",
+    "silica-png",
+    "silica-proc",
+    "silica-protocols",
+    "silica-remote",
+    "silica-rt",
+    "silica-sdk",
+]
+
+[repos.os]
+group = "core"
+commit = "879863873c0640feed57bdb9142f5f3d768237fa"
+needs = ["devtools", "idl", "kernel", "system", "toolchain", "gpu", "media", "servo"]
+
+[repos.".github"]
+group = "core"
+commit = "394abf06537bf1e46ee9f24e380ccbb332497bdd"
+needs = ["devtools", "os"]
+
+[repos.gpu]
+group = "products"
+commit = "268d9a83f06b966c37f274c97540f5b082b8c3b5"
+needs = ["idl", "kernel", "system", "mlibc", "toolchain"]
+interpreter = ["tools/build.sh", "README.md"]
+
+[repos.media]
+group = "products"
+commit = "2dac5f2cbf7dfdafa30901abe3b29e8455c37a9d"
+needs = ["idl", "kernel", "system", "mlibc", "toolchain"]
+publishes = ["media-ring"]
+
+[repos.servo]
+group = "products"
+commit = "7ae5c8579bfc4e02a57a54a9ff9db1b5ec3d38f3"
+needs = ["idl", "kernel", "system", "mlibc", "media", "toolchain"]
+upstream = "https://github.com/servo/servo"
+owned = [
+    "components/media/backends/silica",
+    "components/fonts/platform/freetype/silica",
+    "silica-app.toml",
+]
+
+[repos.toolchain]
+group = "toolchain"
+commit = "c22fb4eaec3ba989dcfe1e6a9797a4384e29bf92"
+needs = ["llvm-project", "mlibc", "rust"]
+
+[repos.llvm-project]
+group = "toolchain"
+commit = "ea5a7c2cc410a26a463311d6968e5773308a669e"
+upstream = "https://github.com/llvm/llvm-project"
+owned = ["silica", "README.silica.md", ".github/workflows/silica.yml"]
+
+[repos.mlibc]
+group = "toolchain"
+commit = "dce5abb20def88b9d8ac2287c41e7047aa618fb3"
+needs = ["idl", "kernel", "system"]
+publishes = ["libc"]
+upstream = "https://github.com/managarm/mlibc"
+owned = [
+    "sysdeps/silica",
+    "tools",
+    "tests/silica",
+    "tests/wrap.c",
+    "README.silica.md",
+    ".github/workflows/silica.yml",
+]
+
+[repos.rust]
+group = "toolchain"
+commit = "2a10749e21c69ffd7f2f3dc09cdff3d0ebf84f04"
+needs = ["llvm-project"]
+upstream = "https://github.com/rust-lang/rust"
+modules = ["library/backtrace", "src/tools/cargo"]
+links = ["src/llvm-project"]
+owned = [
+    "library/std/src/os/silica",
+    "library/std/src/sys/pal/silica",
+    "silica",
+    ".github/workflows/silica.yml",
+    "README.silica.md",
+    "compiler/rustc_data_structures/src/memmap_silica.rs",
+    "compiler/rustc_target/src/spec/base/silica.rs",
+    "compiler/rustc_target/src/spec/targets/aarch64_projectsilica_silica.rs",
+    "compiler/rustc_target/src/spec/targets/amd64_projectsilica_silica.rs",
+    "compiler/rustc_target/src/spec/targets/riscv64_projectsilica_silica.rs",
+    "library/proc_macro/src/bridge/silica.rs",
+    "library/std/src/sys/alloc/silica.rs",
+    "library/std/src/sys/args/silica.rs",
+    "library/std/src/sys/env/silica.rs",
+    "library/std/src/sys/fd/silica.rs",
+    "library/std/src/sys/fs/silica.rs",
+    "library/std/src/sys/io/error/silica.rs",
+    "library/std/src/sys/net/connection/silica.rs",
+    "library/std/src/sys/paths/silica.rs",
+    "library/std/src/sys/pipe/silica.rs",
+    "library/std/src/sys/process/silica.rs",
+    "library/std/src/sys/random/silica.rs",
+    "library/std/src/sys/stdio/silica.rs",
+    "library/std/src/sys/sync/futex/silica.rs",
+    "library/std/src/sys/thread/silica.rs",
+    "library/std/src/sys/thread_local/key/silica.rs",
+    "library/std/src/sys/time/silica.rs",
+    "library/std_detect/src/detect/os/silica.rs",
+]
