@@ -5,7 +5,7 @@ toolchain_sha256 = "7fe38fdea5055148f2f61cae33ddbc3eadb59b94d521bff8d9fa592821c5
 
 [repos.devtools]
 group = "core"
-commit = "f162c8519171c4b4d0474ca8257f83898a3447fe"
+commit = "9b32a20617ae98e1c1e78a98677f0479425e43dd"
 publishes = ["silica-devtools"]
 
 [repos.idl]
@@ -22,7 +22,7 @@ apart = ["silica-accel"]
 
 [repos.system]
 group = "core"
-commit = "96d14aa231ff4f4c1b1b3db058e0befc2236c4b4"
+commit = "3ed624b22d55caf130e23ae0d7577e3cecd023c9"
 needs = ["devtools", "idl", "kernel"]
 tests_with = ["devtools"]
 publishes = [
@@ -42,7 +42,7 @@ publishes = [
 
 [repos.os]
 group = "core"
-commit = "7387c8aacf24555a4203a5ea87cdd7e7ca939ab2"
+commit = "e79b94d12fd19a49e924e15529d82792a3d986e5"
 needs = ["devtools", "idl", "kernel", "system", "toolchain", "gpu", "media", "servo"]
 
 [repos.".github"]
